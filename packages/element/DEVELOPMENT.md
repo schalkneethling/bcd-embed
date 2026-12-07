@@ -735,11 +735,9 @@ Link `dist/base.css` directly, or exclude it from minification, for example with
 `build.cssMinify: false` in Vite, which leaves the file as published.
 
 The stylesheet targets the Baseline 2025 floor (Document 3 section 1). `calavera.config.json` sets
-that floor for the whole repository, but the recipe has not been applied yet, so the root
-`.stylelintrc.json` still checks for widely available features, which flags `@property`,
-`light-dark()`, and `overflow-inline`. Until the recipe is applied, this package's
-`.stylelintrc.json` extends the root configuration and sets `available: 2025`. Delete it once the
-root configuration carries the floor. Stylelint reports nothing at that floor.
+that floor for the whole repository, and the root `.stylelintrc.json` checks at it. At the
+`widely` floor Stylelint would flag `@property`, `light-dark()`, and `overflow-inline`; at 2025 it
+reports nothing.
 
 Four tests guard the source files in `src/styles`: `tests/styles/logical-properties.test.ts`
 rejects physical properties and values, `tests/styles/properties.test.ts` checks that every custom
@@ -1049,7 +1047,7 @@ and its recorded wording, so that NVDA's output for those steps lands in its tra
 which renders `<bcd-compat-table>` from the adversarial fixture (`v1NormalizedFixture` in
 `@bcd-embed/schema`), with a fallback paragraph inside the element. The page is a built page: Vite
 builds it into `dist-screen-reader/` (`vite.screen-reader.config.ts`), and each Playwright config
-starts `vite preview` on port 5199 to serve it (`screen-reader/server.ts`). The walks therefore
+starts `vp preview` on port 5199 to serve it (`screen-reader/server.ts`). The walks therefore
 hear the table the element renders, including the `<bdi>` around each note. The page imports
 `@schalkneethling/bcd-embed` as a consumer does, and the config maps that name to the library build,
 `dist/index.js`, so the package's `sideEffects` list applies. The build script therefore builds
@@ -1071,7 +1069,7 @@ reads it, and the sentence span is clipped out of sight but stays in the accessi
 pnpm --filter @schalkneethling/bcd-embed build:screen-reader-fixture
 ```
 
-The walks fail without it, because `vite preview` exits when `dist-screen-reader/` does not
+The walks fail without it, because `vp preview` exits when `dist-screen-reader/` does not
 exist. The workflow runs the build as its own step before the tests, so a build that fails fails
 the job instead of skipping it. Rebuild after any change to `src/`, because the walks hear the
 last build, not the source.

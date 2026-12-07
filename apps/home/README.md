@@ -358,11 +358,8 @@ A test plays that browser by renaming `light-dark(` in the stylesheet, which als
 
 Stylelint with `stylelint-plugin-use-baseline` 1.4.8 treats `light-dark()` as available from 2024:
 it flags it at the `widely` and 2023 floors and reports nothing at 2024 and 2025 (checked on 21
-November 2026). The repository's policy floor is 2025 (`calavera.config.json`), but the root
-`.stylelintrc.json` still checks for widely available features, the same state as
-`packages/element/DEVELOPMENT.md`, "Building and linting it". So this workspace's `.stylelintrc.json`
-extends the root and sets `available: 2025`. Delete it when the root configuration carries the
-floor.
+November 2026). The repository's policy floor is 2025 (`calavera.config.json`), and the root `.stylelintrc.json`
+checks at that floor, so Stylelint accepts `light-dark()` here.
 
 ### Known limit: the keyboard ring in WebKit
 

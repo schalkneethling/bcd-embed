@@ -32,7 +32,7 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       // The dev server runs the source, as the other fixture pages do. The build reads the file
-      // that `vite build --mode lib` wrote, which is the file a consumer's bundler reads through
+      // that `vp build --mode lib` wrote, which is the file a consumer's bundler reads through
       // the package's `exports`, so the production pages hold the element as it ships.
       "@schalkneethling/bcd-embed": fileURLToPath(
         new URL(

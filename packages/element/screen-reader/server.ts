@@ -1,5 +1,5 @@
 // The server that every screen reader config starts. It previews the built fixture page, so a
-// missing or broken build fails the run: `vite preview` exits when `dist-screen-reader/` does not
+// missing or broken build fails the run: `vp preview` exits when `dist-screen-reader/` does not
 // exist. `--strictPort` makes a port that is taken a failure instead of a silent move to another
 // port that `baseURL` would not know about.
 import type { PlaywrightTestConfig } from "@playwright/test";

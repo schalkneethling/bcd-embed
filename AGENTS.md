@@ -6,6 +6,11 @@ are documented in `docs/planning/`.
 ## Getting started
 
 - Run `pnpm install` after pulling changes and before starting work.
+- Run `pnpm exec vp config` once in each new clone or worktree. It points
+  `core.hooksPath` at `.vite-hooks/_` and writes the hook there, so the
+  pre-commit hook runs `vp check --fix` on staged files. `pnpm install` does
+  not do this, because `ignoreScripts` in `pnpm-workspace.yaml` skips every
+  lifecycle script, the root project's included.
 - Run `pnpm exec playwright install --only-shell chromium` once, and again when
   the Playwright version changes. `pnpm check` runs a Chromium Vitest project,
   which fails without the browser.
@@ -19,8 +24,7 @@ are documented in `docs/planning/`.
 ## Tooling ownership
 
 Vite+ (`vp`) owns linting, formatting, and testing. Their settings live in
-`vite.config.ts` and `vitest.config.ts`. `pnpm install` runs `vp config`, which
-installs a pre-commit hook that runs `vp check --fix` on staged files.
+`vite.config.ts` and `vitest.config.ts`.
 
 Calavera owns `.editorconfig` and `.stylelintrc.json`. Its recipe is
 `calavera.config.json`, and its ownership state is `.calavera/state.json`. The
