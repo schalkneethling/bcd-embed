@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 import type { CompatData } from "@mdn/browser-compat-data/types";
 import { chromium, firefox, webkit, type Browser, type BrowserType, type Worker } from "playwright";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { buildAstroSite } from "../../../tests/astro-build.js";
 import {

@@ -1,31 +1,16 @@
 {
   "version": 1,
-  "integrations": [
-    "editorconfig",
-    "typescript",
-    "oxlint",
-    "oxlint-eslint",
-    "oxlint-typescript",
-    "oxlint-unicorn",
-    "oxlint-oxc",
-    "oxfmt",
-    "stylelint",
-    "stylelint-standard",
-    "stylelint-baseline"
-  ],
-  "files": [".editorconfig", "oxlint.json", ".stylelintrc.json", "tsconfig.json"],
+  "profile": "default",
+  "integrations": ["editorconfig", "stylelint", "stylelint-standard", "stylelint-baseline"],
+  "files": [".editorconfig", ".stylelintrc.json", "tsconfig.json"],
   "managedFiles": [
     {
       "path": ".editorconfig",
       "hash": "3a15156"
     },
     {
-      "path": "oxlint.json",
-      "hash": "ca64e07"
-    },
-    {
       "path": ".stylelintrc.json",
-      "hash": "373d349"
+      "hash": "442653a"
     },
     {
       "path": "tsconfig.json",
@@ -33,5 +18,20 @@
     }
   ],
   "aiArtifacts": [],
-  "profile": "modern"
+  "aiWiring": [],
+  "gitignoreBlocks": [],
+  "packageScripts": {
+    "lint:styles": {
+      "owner": "calavera",
+      "calaveraValue": "stylelint \"**/*.{css,scss}\" --allow-empty-input"
+    },
+    "lint:styles:fix": {
+      "owner": "calavera",
+      "calaveraValue": "stylelint \"**/*.{css,scss}\" --allow-empty-input --fix"
+    },
+    "quality": {
+      "owner": "project",
+      "calaveraValue": "vp check && vp run -r test && pnpm lint:styles"
+    }
+  }
 }

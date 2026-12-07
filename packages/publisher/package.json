@@ -17,7 +17,7 @@
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json && node scripts/package-smoke-test.mjs",
-    "test": "vitest run --config ../../vitest.config.ts",
+    "test": "vp test run --config ../../vitest.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

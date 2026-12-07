@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { artifactManifestSchema, representationPath } from "../src/index.js";
 
 const sha256 = "a".repeat(64);

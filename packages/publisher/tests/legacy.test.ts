@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import type { StoredMetaResponse } from "@bcd-embed/schema";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { formatPublisherError } from "../src/errors.js";
 import { deleteLegacySnapshot, summarizeBucket } from "../src/legacy.js";

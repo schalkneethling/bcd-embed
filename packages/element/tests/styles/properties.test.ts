@@ -1,6 +1,6 @@
 // Every custom property the base stylesheet defines or reads is registered with @property, or is
 // listed in properties.css with the reason it is not (Document 3 section 4, "Styling surface").
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { readStylesheet, readStylesheets } from "./stylesheets.js";
 

@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 
 import type { CompatData } from "@mdn/browser-compat-data/types";
 import { featureResponseSchema, type FeatureResponse } from "@bcd-embed/schema";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   EXAMPLES,

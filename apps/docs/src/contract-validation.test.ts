@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { contractKinds, validateContract } from "./contract-validation.js";
 import { sampleDocuments } from "./samples.js";

@@ -15,7 +15,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { CompatData } from "@mdn/browser-compat-data/types";
 import { featureResponseSchema, type FeatureResponse } from "@bcd-embed/schema";
 import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { assertNoTopLevelV1 } from "../scripts/assert-no-v1.mjs";
 import { contrastRatio, parseRgb, type Rgb } from "./contrast.js";

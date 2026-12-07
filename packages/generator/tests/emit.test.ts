@@ -11,7 +11,7 @@ import {
   snapshotSchema,
 } from "@bcd-embed/schema";
 import { v1NormalizedFixture } from "../../schema/src/fixtures/v1.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { emitGeneratedSnapshot } from "../src/emit.js";
 import type { GeneratedArtifact, GeneratedSnapshot } from "../src/generate.js";

@@ -18,18 +18,21 @@ are documented in `docs/planning/`.
 
 ## Tooling ownership
 
-Calavera owns `.editorconfig`, `oxlint.json`, `.stylelintrc.json`, and the root
-`tsconfig.json`. Its recipe is `calavera.config.json`, and its ownership state
-is `.calavera/state.json`.
+Vite+ (`vp`) owns linting, formatting, and testing. Their settings live in
+`vite.config.ts` and `vitest.config.ts`. `pnpm install` runs `vp config`, which
+installs a pre-commit hook that runs `vp check --fix` on staged files.
 
-When changing shared linting, formatting, or TypeScript policy:
+Calavera owns `.editorconfig` and `.stylelintrc.json`. Its recipe is
+`calavera.config.json`, and its ownership state is `.calavera/state.json`. The
+root `tsconfig.json` is the project's own file, and workspace TypeScript files
+may extend it.
+
+When changing EditorConfig or Stylelint policy:
 
 1. Update the Calavera recipe rather than hand-editing managed files.
 2. Run `pnpm dlx create-project-calavera apply --dry-run` and inspect the result.
 3. Apply the recipe only after the dry run is understood.
 4. Run `pnpm check`.
-
-Workspace-specific TypeScript files may extend the managed root configuration.
 
 ## Architecture guardrails
 

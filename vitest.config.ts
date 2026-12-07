@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { playwright } from "@vitest/browser-playwright";
-import { defaultExclude, defineConfig } from "vitest/config";
+import { playwright } from "vite-plus/test/browser-playwright";
+import { defaultExclude, defineConfig } from "vite-plus";
 
 // Claude Code keeps other sessions' worktrees here. Each is a full copy of the repository, so
 // without this their tests run too and the doubled load times out slow setup hooks.

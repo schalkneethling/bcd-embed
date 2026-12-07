@@ -5,7 +5,7 @@ import type {
   SimpleSupportStatement,
   SupportStatement as BcdSupportStatement,
 } from "@mdn/browser-compat-data/types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { supportTargetSupportSchema } from "../../schema/src/index.js";
 import { normalizeTargetSupport } from "../src/support.js";

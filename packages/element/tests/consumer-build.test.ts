@@ -25,7 +25,7 @@ import { promisify } from "node:util";
 import { chromium } from "playwright";
 import type { Browser } from "playwright";
 import { build } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
 

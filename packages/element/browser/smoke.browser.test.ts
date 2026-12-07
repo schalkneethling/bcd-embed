@@ -1,6 +1,6 @@
 // Proves the Chromium Vitest project: it runs in a real browser, so shadow DOM and computed style
 // work, which the Node project cannot do.
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test } from "vite-plus/test";
 
 afterEach(() => {
   document.body.replaceChildren();

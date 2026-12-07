@@ -3,7 +3,7 @@
 // checker: `pnpm typecheck` fails when a copy and its schema namesake are not the same type. The
 // Vitest case only makes the file count as a test.
 import type * as Schema from "@bcd-embed/schema";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type * as Contract from "../src/contract.js";
 

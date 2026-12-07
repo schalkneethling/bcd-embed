@@ -16,7 +16,7 @@ import {
   type DiffApproval,
 } from "@bcd-embed/generator";
 import { blobPath, CONTRACT_VERSION, shardPath, snapshotRootPath } from "@bcd-embed/schema";
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { parsePublishCommand } from "../src/cli.js";
 import { formatPublisherError } from "../src/errors.js";

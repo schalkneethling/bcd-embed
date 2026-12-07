@@ -19,8 +19,8 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vite build --mode lib && tsc --project tsconfig.build.json && node scripts/package-smoke-test.mjs",
-    "test": "vitest run",
+    "build": "vp build --mode lib && tsc --project tsconfig.build.json && node scripts/package-smoke-test.mjs",
+    "test": "vp test run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

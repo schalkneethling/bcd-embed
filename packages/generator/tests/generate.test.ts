@@ -1,5 +1,5 @@
 import bcd from "@mdn/browser-compat-data" with { type: "json" };
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   generateSnapshot,
   BcdInputError,

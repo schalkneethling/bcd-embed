@@ -11,7 +11,7 @@ export const origin = `http://127.0.0.1:${port}`;
 export const fixturePath = "/screen-reader/fixtures/component.html";
 
 export const webServer: NonNullable<PlaywrightTestConfig["webServer"]> = {
-  command: `vite preview --config vite.screen-reader.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
+  command: `vp preview --config vite.screen-reader.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
   url: `${origin}${fixturePath}`,
   reuseExistingServer: false,
 };

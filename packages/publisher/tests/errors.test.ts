@@ -1,5 +1,5 @@
 import { DiffApprovalMismatchError } from "@bcd-embed/generator";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { parsePublishCommand, usage } from "../src/cli.js";
 import { PublisherError, describeFailure, formatPublisherError } from "../src/errors.js";

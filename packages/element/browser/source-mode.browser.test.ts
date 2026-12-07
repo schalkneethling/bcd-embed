@@ -3,8 +3,8 @@
 // page needs, a JSON script and the element that names it, and reads the document, so it checks
 // what a page gets. No test sends a request: `fetch` is replaced by a spy that fails the test.
 import type { FeatureResponse } from "@bcd-embed/schema";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MockInstance } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { MockInstance } from "vite-plus/test";
 
 import { v1NormalizedFixture } from "../../schema/src/fixtures/v1.js";
 import { BcdCompatTable, LOADED_ATTRIBUTE } from "../src/bcd-compat-table.js";

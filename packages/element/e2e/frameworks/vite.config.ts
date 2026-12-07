@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import react from "@vitejs/plugin-react";
 import vue from "@vitejs/plugin-vue";
-import { defineConfig } from "vite";
+import { defineConfig } from "vite-plus";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
 const frameworksRoot = fileURLToPath(new URL(".", import.meta.url));
