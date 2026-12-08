@@ -47,8 +47,10 @@ describe("freshness automation policy", () => {
 
   it("uses a trusted base checkout and never grants an administrative merge bypass", async () => {
     const workflow = parse(await read("../.github/workflows/freshness.yml"));
-    expect(workflow.on.pull_request_target.branches).toEqual(["main"]);
-    expect(workflow.on.pull_request).toBeUndefined();
+    // pull_request_target is blocked on public repositories by default, and this job needs no secret.
+    expect(workflow.on.pull_request_target).toBeUndefined();
+    expect(workflow.on.pull_request.branches).toEqual(["main"]);
+    expect(workflow.permissions).toEqual({ contents: "read" });
     const freshness = workflow.jobs.freshness;
     expect(freshness.if).toContain("user.id == 49699333");
     expect(freshness.if).toContain("head.repo.full_name == github.repository");
@@ -63,16 +65,29 @@ describe("freshness automation policy", () => {
     for (const step of freshness.steps.filter((step) => step.name.startsWith("Generate "))) {
       expect(step.if).toBe("steps.input.outputs.kind == 'bcd'");
     }
+    expect(workflow.jobs["enable-auto-merge"]).toBeUndefined();
+    expect(workflow.jobs["notify-failure"]).toBeUndefined();
+  });
+
+  it("runs privileged follow-up from the default branch after Freshness, bound to the exact head", async () => {
+    const workflow = parse(await read("../.github/workflows/freshness-followup.yml"));
+    expect(workflow.on.workflow_run.workflows).toEqual(["Freshness"]);
+    expect(workflow.on.workflow_run.types).toEqual(["completed"]);
+    expect(workflow.on.pull_request).toBeUndefined();
+    expect(workflow.on.pull_request_target).toBeUndefined();
     const merge = workflow.jobs["enable-auto-merge"];
     expect(merge.if).toContain("vars.BCD_EMBED_AUTO_MERGE_ENABLED == 'true'");
-    expect(merge.if).toContain("needs.freshness.outputs.kind == 'bcd'");
+    expect(merge.if).toContain("github.event.workflow_run.conclusion == 'success'");
     expect(merge.permissions).toEqual({
       actions: "read",
       checks: "read",
       contents: "write",
       "pull-requests": "write",
     });
-    expect(merge.steps.at(-1).run).toBe("node scripts/enable-auto-merge.mjs");
+    const last = merge.steps.at(-1);
+    expect(last.run).toBe("node scripts/enable-auto-merge.mjs");
+    expect(last.env.PR_SHA).toBe("${{ github.event.workflow_run.head_sha }}");
+    expect(last.env.FRESHNESS_RUN_ID).toBe("${{ github.event.workflow_run.id }}");
   });
 
   it("reads reviewed approvals from the trusted base checkout only", async () => {

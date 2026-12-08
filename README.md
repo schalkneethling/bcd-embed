@@ -67,7 +67,7 @@ Each package and app has its own README with the details of its behavior.
 
 ## Automation
 
-Eight GitHub Actions workflows live in `.github/workflows/`, and the scripts they
+Nine GitHub Actions workflows live in `.github/workflows/`, and the scripts they
 call live in `scripts/`:
 
 - `ci.yml` runs `pnpm check`, a generation check at full BCD volume, and the
@@ -80,7 +80,13 @@ call live in `scripts/`:
   limits, unless a maintainer approved that exact change in
   `.github/freshness-approvals.json`. To approve one, follow
   [Approving a blocked BCD update](./docs/planning/06-phase5-freshness.md#approving-a-blocked-bcd-update).
-  Auto-merge is off unless an operator turns it on with a repository variable.
+  It runs on `pull_request`, with a read-only token and no secrets, because
+  GitHub blocks `pull_request_target` in public repositories by default.
+- `freshness-followup.yml` runs after `Freshness` finishes. It holds the write
+  token and the Sentry secret that `Freshness` does not get. It enables
+  auto-merge for a Dependabot pull request that passed both `Freshness` and CI at
+  its exact head, and reports a failure to Sentry. Auto-merge is off unless an
+  operator turns it on with a repository variable.
 - `freshness-backstop.yml` runs on pushes to `main`, weekly, and on manual
   dispatch. It validates `main` and preserves a candidate artifact tree.
   Publishing to R2 only happens on a manual dispatch with `publish` set, behind a

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { enableAutoMerge } from "../scripts/enable-auto-merge.mjs";
+import {
+  FRESHNESS_BCD_GATE_STEP,
+  enableAutoMerge,
+  freshnessBcdGate,
+} from "../scripts/enable-auto-merge.mjs";
 
 const sha = "a".repeat(40);
 const repository = "example/bcd-embed";
@@ -17,9 +21,26 @@ const job = {
   status: "completed",
   conclusion: "success",
 };
-const env = { AUTO_MERGE_ENABLED: "true", GH_REPO: repository, PR_NUMBER: "123", PR_SHA: sha };
+const freshnessJob = {
+  name: "freshness",
+  workflow_name: "Freshness",
+  head_sha: sha,
+  status: "completed",
+  conclusion: "success",
+  steps: [
+    { name: "Run the input gate", conclusion: "success" },
+    { name: FRESHNESS_BCD_GATE_STEP, conclusion: "success" },
+  ],
+};
+const env = {
+  AUTO_MERGE_ENABLED: "true",
+  FRESHNESS_RUN_ID: "7",
+  GH_REPO: repository,
+  PR_NUMBER: "123",
+  PR_SHA: sha,
+};
 
-const transport = (candidatePull = pull, candidateJob = job) => {
+const transport = (candidatePull = pull, candidateJob = job, candidateFreshness = freshnessJob) => {
   const calls: string[][] = [];
   let reads = 0;
   const execute = (_command: string, args: string[]) => {
@@ -35,6 +56,8 @@ const transport = (candidatePull = pull, candidateJob = job) => {
       return JSON.stringify([
         { workflow_runs: [{ id: 42, head_sha: sha, event: "pull_request" }] },
       ]);
+    // The Freshness run (id 7) and the CI run (id 42) have separate jobs endpoints.
+    if (args[1].includes("/runs/7/jobs")) return JSON.stringify([{ jobs: [candidateFreshness] }]);
     return JSON.stringify([{ jobs: [candidateJob] }]);
   };
   return { calls, execute };
@@ -94,5 +117,55 @@ describe("exact-head auto-merge integration", () => {
     );
     expect(() => enableAutoMerge({ env, execute: moved.execute })).toThrow("trusted Dependabot PR");
     expect(moved.calls.some((call) => call[0] === "pr")).toBe(false);
+  });
+
+  it("requires the Freshness run ID", () => {
+    const fake = transport();
+    const { FRESHNESS_RUN_ID: _omitted, ...withoutRunId } = env;
+    expect(() => enableAutoMerge({ env: withoutRunId, execute: fake.execute })).toThrow(
+      "Freshness run ID",
+    );
+    expect(fake.calls).toEqual([]);
+  });
+
+  it.each([
+    ["a failed gate step", { steps: [{ name: FRESHNESS_BCD_GATE_STEP, conclusion: "failure" }] }],
+    ["a missing gate step", { steps: [] }],
+    ["a failed job", { conclusion: "failure" }],
+    ["a different head", { head_sha: "b".repeat(40) }],
+    ["a different workflow", { workflow_name: "CI" }],
+  ])("blocks %s in the Freshness run", (_label, change) => {
+    const fake = transport(pull, job, { ...freshnessJob, ...change });
+    expect(() => enableAutoMerge({ env, execute: fake.execute })).toThrow("must pass its BCD gate");
+    expect(fake.calls.some((call) => call[0] === "pr")).toBe(false);
+  });
+
+  it("does nothing for an update the BCD gate skipped", () => {
+    const fake = transport(pull, job, {
+      ...freshnessJob,
+      steps: [{ name: FRESHNESS_BCD_GATE_STEP, conclusion: "skipped" }],
+    });
+    expect(enableAutoMerge({ env, execute: fake.execute })).toEqual({
+      enabled: false,
+      reason: "not_a_bcd_update",
+    });
+    expect(fake.calls.some((call) => call[0] === "pr")).toBe(false);
+  });
+
+  it("stays quiet when Freshness skipped the job for a pull request that is not Dependabot's", () => {
+    const fake = transport({ ...pull, user: { ...pull.user, id: 1 } }, job, {
+      ...freshnessJob,
+      conclusion: "skipped",
+      steps: [],
+    });
+    expect(enableAutoMerge({ env, execute: fake.execute })).toEqual({
+      enabled: false,
+      reason: "not_a_bcd_update",
+    });
+  });
+
+  it("classifies the gate step conclusion", () => {
+    expect(freshnessBcdGate([freshnessJob], sha)).toBe("passed");
+    expect(freshnessBcdGate([], sha)).toBe("missing");
   });
 });
