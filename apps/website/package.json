@@ -12,7 +12,7 @@
     "typecheck": "astro sync && tsc --noEmit"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.2",
     "astro": "7.4.13",
     "astro-mermaid": "2.2.1",
     "mermaid": "12.3.0"
