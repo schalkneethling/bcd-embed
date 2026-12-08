@@ -15,7 +15,7 @@
   "dependencies": {
     "@bcd-embed/core": "workspace:*",
     "@bcd-embed/schema": "workspace:*",
-    "@fontsource-variable/inter-tight": "5.3.0",
+    "@fontsource-variable/inter-tight": "5.3.1",
     "@fontsource/jetbrains-mono": "5.3.0",
     "@mdn/browser-compat-data": "8.1.10",
     "@schalkneethling/bcd-embed": "workspace:*",
