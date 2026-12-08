@@ -68,7 +68,7 @@
     "@guidepup/guidepup": "0.39.0",
     "@guidepup/playwright": "0.21.0",
     "@mdn/browser-compat-data": "8.1.10",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@size-limit/preset-small-lib": "14.3.0",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@types/react": "19.3.3",
