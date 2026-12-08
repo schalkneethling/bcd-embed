@@ -356,10 +356,11 @@ black. The checked label keeps its thicker border and bold text there, and hover
 A test plays that browser by renaming `light-dark(` in the stylesheet, which also makes the
 `@supports` condition true.
 
-Stylelint with `stylelint-plugin-use-baseline` 1.4.8 treats `light-dark()` as available from 2024:
-it flags it at the `widely` and 2023 floors and reports nothing at 2024 and 2025 (checked on 21
-November 2026). The repository's policy floor is 2025 (`calavera.config.json`), and the root `.stylelintrc.json`
-checks at that floor, so Stylelint accepts `light-dark()` here.
+Stylelint with `stylelint-plugin-use-baseline` 1.5.0 treats `light-dark()` as available from 2024:
+it flags it at the 2023 floor and reports nothing at `widely`, 2024 and 2025 (checked on 8 December
+2026; 1.4.8 also flagged it at `widely`). The repository's policy floor is 2025
+(`calavera.config.json`), and the root `.stylelintrc.json` checks at that floor, so Stylelint
+accepts `light-dark()` here.
 
 ### Known limit: the keyboard ring in WebKit
 
