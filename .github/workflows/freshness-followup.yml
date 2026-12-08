@@ -1,0 +1,60 @@
+# The privileged half of the freshness gate. `freshness.yml` runs on `pull_request`, so its token is
+# read-only and it has no repository secrets. This workflow runs after it finishes. A `workflow_run`
+# workflow always takes its definition from the default branch and gets a write token and secrets,
+# so it never checks out or runs pull request code: it reads the pull request and the finished
+# `Freshness` run through the API, and `scripts/enable-auto-merge.mjs` refuses anything that is not
+# an open, same-repository Dependabot pull request whose exact head passed both `Freshness` and CI.
+name: Freshness follow-up
+
+on:
+  workflow_run:
+    workflows:
+      - Freshness
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+jobs:
+  enable-auto-merge:
+    if: vars.BCD_EMBED_AUTO_MERGE_ENABLED == 'true' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Enable protected auto-merge at this exact head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          PR_SHA: ${{ github.event.workflow_run.head_sha }}
+          FRESHNESS_RUN_ID: ${{ github.event.workflow_run.id }}
+          AUTO_MERGE_ENABLED: ${{ vars.BCD_EMBED_AUTO_MERGE_ENABLED }}
+        run: node scripts/enable-auto-merge.mjs
+
+  notify-failure:
+    needs: enable-auto-merge
+    # `startup_failure` is the conclusion of a run that never started a job, as when GitHub rejects
+    # the workflow, so it must alert too.
+    if: always() && github.event.workflow_run.event == 'pull_request' && (contains(fromJSON('["failure", "startup_failure", "timed_out"]'), github.event.workflow_run.conclusion) || needs.enable-auto-merge.result == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Report failure when an operator configured Sentry
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: node scripts/notify-sentry.mjs freshness failure
