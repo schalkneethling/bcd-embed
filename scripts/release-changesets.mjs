@@ -4,13 +4,13 @@
 //   node scripts/release-changesets.mjs pending   prints how many changesets release the package
 //   node scripts/release-changesets.mjs check     fails for a changeset this repository cannot release
 //
-// Which files count follows `@changesets/read` 1.0.1: top-level `.md` files that do not start with
+// Which files count follows `@changesets/read` 1.1.0: top-level `.md` files that do not start with
 // a dot, except `README.md` (any case), `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md`. Files under
 // `.changeset/pre/` are changesets that pre-release mode has already used.
 //
 // Only `@schalkneethling/bcd-embed` publishes. `changeset version` leaves a changeset in place
 // when it names any package it skips, such as a private workspace (`@changesets/apply-release-plan`
-// 8.1.1), so such a changeset would stay pending forever and block every release. `check`, which
+// 8.2.0), so such a changeset would stay pending forever and block every release. `check`, which
 // `pnpm check` runs, rejects it before it merges.
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
