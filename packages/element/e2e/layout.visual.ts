@@ -1,6 +1,8 @@
 // Visual snapshots of the responsive layout (issue #201): a narrow container, scrolled so the
 // sticky feature column covers the other columns, and a wide one, each in light and dark.
-// playwright.visual.config.ts runs this file; the Element browser workflow does not.
+// playwright.visual.config.ts runs this file, only inside the Playwright container (`pnpm --filter
+// @schalkneethling/bcd-embed test:visual`), and the `visual` job of the Element browser workflow
+// runs it in the same image.
 //
 // The page is e2e/fixtures/layout-visual.html, which nothing else uses. Any change to it, to the
 // fixture payload, or to the stylesheet changes the images: run `test:visual --update-snapshots`

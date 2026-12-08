@@ -767,7 +767,7 @@ flags.
 | `examples/`                                | The samples the documentation site shows (`apps/website/src/content/docs/component/`). `browser/docs-examples.browser.test.ts` runs the HTML, JavaScript, and CSS ones, `e2e/frameworks.e2e.ts` renders the React, Vue, and Svelte ones, and `tests/examples.test.ts` fails when an example is added that no test imports. |
 | `browser/`                                 | Browser tests for the Chromium Vitest project, named `*.browser.test.ts`.                                                                                                                                                                                                                                                  |
 | `e2e/`, `playwright.e2e.config.ts`         | Playwright Test files named `*.e2e.ts`, run in three engines with axe, and their fixtures.                                                                                                                                                                                                                                 |
-| `playwright.visual.config.ts`              | The visual snapshots of the layout (`e2e/layout.visual.ts`), with one set of images per platform in `e2e/__snapshots__/` (below, "Browser tests").                                                                                                                                                                         |
+| `playwright.visual.config.ts`              | The visual snapshots of the layout (`e2e/layout.visual.ts`), which runs only in the Playwright container, with one set of images per engine in `e2e/__snapshots__/` (below, "Browser tests"). `scripts/` holds the container runner (`test-visual.ts`) and the image tag (`visual-image.ts`).                              |
 | `screen-reader/`, `playwright.*.config.ts` | The screen reader tests and the fixture page they load (below).                                                                                                                                                                                                                                                            |
 | `vite.config.ts`, `tsconfig.build.json`    | The library build and its type declarations.                                                                                                                                                                                                                                                                               |
 | `vite.screen-reader.config.ts`             | The build of the screen reader fixture page into `dist-screen-reader/`, which is not committed.                                                                                                                                                                                                                            |
@@ -952,18 +952,49 @@ pull request that changes this package.
 | -------------------------------------------- | ------------------------- | --------------- | ----------------------------------------------------------------- |
 | Vitest browser project (`*.browser.test.ts`) | Chromium (headless shell) | `pnpm check`    | `pnpm exec vitest run --project browser` from the repository root |
 | Playwright Test with axe (`*.e2e.ts`)        | Chromium, Firefox, WebKit | Element browser | `pnpm --filter @schalkneethling/bcd-embed test:e2e`               |
-| Visual snapshots (`*.visual.ts`)             | Chromium, Firefox, WebKit | By hand         | `pnpm --filter @schalkneethling/bcd-embed test:visual`            |
+| Visual snapshots (`*.visual.ts`)             | Chromium, Firefox, WebKit | Element browser | `pnpm --filter @schalkneethling/bcd-embed test:visual` (Docker)   |
 
 The visual snapshots show the table in a narrow container, scrolled so the sticky column covers the
 other columns, and in a wide one, each in light and dark. They load
 `e2e/fixtures/layout-visual.html`, which nothing else uses, so a change to another fixture page
-cannot change them; a change to that page, to the fixture payload, or to the stylesheet does. Fonts and antialiasing differ between
-operating systems, so an image matches only on the platform that recorded it, and
-`playwright.visual.config.ts` keeps one set per platform under `e2e/__snapshots__/`. The committed
-set was recorded on macOS by the implementer of #201 on 21 November 2026. The Element browser
-workflow runs on Linux and has no set to compare against, so it does not run them; the layout
-itself is asserted in `e2e/layout.e2e.ts`, which it does run. After a deliberate visual change,
-run `test:visual --update-snapshots` and review the new images before committing them.
+cannot change them; a change to that page, to the fixture payload, or to the stylesheet does.
+
+An image depends on the operating system, its fonts, and the browser build, so a baseline made on
+macOS fails on a Linux runner. The visual tests therefore run in one place, the official Playwright
+image `mcr.microsoft.com/playwright:v1.65.2-noble`, both on a developer's machine and in the
+`visual` job of the Element browser workflow, which uses that image as its container. Docker is
+the only requirement. One command runs the tests, and every argument goes on to `playwright test`:
+
+```sh
+pnpm --filter @schalkneethling/bcd-embed test:visual
+pnpm --filter @schalkneethling/bcd-embed test:visual --update-snapshots
+```
+
+The second command records or updates the baselines in `e2e/__snapshots__/layout.visual.ts/`, one
+folder per engine. Review the new images before committing them, and never commit a baseline made
+outside the container. `playwright.visual.config.ts` throws when it runs outside the image, so
+`playwright test --config playwright.visual.config.ts` on the host fails instead of recording a
+macOS baseline.
+
+`scripts/test-visual.ts` starts the container with the repository mounted at `/work`, installs the
+element workspace's dependencies inside it, and runs `test:visual:run`, which is the script CI runs.
+Three named Docker volumes (`bcd-embed-visual-*-node-modules`) hold the Linux `node_modules`
+directories, so the host's macOS ones stay untouched, and a fourth holds the pnpm store, so the
+install after the first run takes a few seconds. `docker volume rm` on them resets the cache.
+
+The image is published for amd64 and arm64, and the two render slightly differently. CI runs
+amd64, so the script passes `--platform=linux/amd64`, which Docker Desktop runs under emulation on
+an Apple silicon Mac. The first run pulls about 3.7 GB, and the 12 tests take about 45 seconds
+after that.
+
+The tag is the installed `@playwright/test` version, because the image holds the browser builds
+that exactly that version drives. It appears in `scripts/visual-image.ts` and in the `container`
+of the `visual` job, and `tests/visual-image.test.ts` fails when either differs from the installed
+version, from the exact version in this package's `package.json`, or from the root `playwright`.
+Dependabot moves those three package versions together (`.github/dependabot.yml`) but does not
+edit the tag, so its Playwright pull request fails that test until someone changes both tags and
+re-records the baselines in the same commit. Confirm the new tag exists first with
+`docker manifest inspect mcr.microsoft.com/playwright:v<version>-noble`.
 
 Install the browsers before the first run. Chromium's headless shell is enough for the Vitest
 project, and it is a smaller download than the full browser. Use the workspace's own Playwright,
