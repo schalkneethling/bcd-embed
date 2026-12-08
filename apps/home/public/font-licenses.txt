@@ -2,14 +2,14 @@ Font licences for https://browser-compat.dev
 
 This site serves two typefaces from its own files:
 
-- Inter Tight, from the npm package @fontsource-variable/inter-tight 5.3.0
+- Inter Tight, from the npm package @fontsource-variable/inter-tight 5.3.1
 - JetBrains Mono, from the npm package @fontsource/jetbrains-mono 5.3.0
 
 Both are licensed under the SIL Open Font License, Version 1.1. Each
 package's LICENSE file follows, unchanged, with the font's copyright line.
 
 ========================================================================
-Inter Tight (@fontsource-variable/inter-tight 5.3.0, LICENSE)
+Inter Tight (@fontsource-variable/inter-tight 5.3.1, LICENSE)
 ========================================================================
 
 Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight) InterTight-Italic[wght].ttf: Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)

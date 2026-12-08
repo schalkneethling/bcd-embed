@@ -58,9 +58,11 @@ dependencies name the private, unpublished `@bcd-embed/schema`.
 
 [Changesets](https://changesets.dev) writes the versions and the changelog, and
 `changesets/action` opens the Version Packages pull request. Changesets'
-publish step is not used, because
-[Changesets does not support staged publishing](https://changesets.dev/guide/automating#trusted-publishing).
-The workflow does the part of `changeset publish` that still applies: it
+publish step is not used. Since version 3.1.0 Changesets can
+[stage a release](https://github.com/changesets/changesets/releases/tag/%40changesets/cli%403.1.0)
+(`stagedPublishing` in its config, or `changeset publish --stage`), but that
+needs Changesets installed, and the stage job holds the OIDC token and installs
+nothing. The workflow does the part of `changeset publish` that still applies: it
 creates the git tag in Changesets' monorepo form,
 `@schalkneethling/bcd-embed@<version>`, and a GitHub release whose notes are
 the version's section of `packages/element/CHANGELOG.md`. Two things differ.

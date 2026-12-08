@@ -12,6 +12,15 @@ updates:
       semver-patch-days: 2
       include:
         - "*"
+    groups:
+      # The root `playwright` and packages/element's `@playwright/test` must move together.
+      # Apart, pnpm installs two copies of playwright-core and `tsc` rejects the Page type
+      # across them (#305).
+      playwright:
+        patterns:
+          - "playwright"
+          - "playwright-core"
+          - "@playwright/test"
     ignore:
       # Guidepup 0.40.0 nests Orca keyboard commands under their service, but
       # @guidepup/playwright 0.21.0 still reads them flat and throws in

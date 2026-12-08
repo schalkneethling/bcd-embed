@@ -19,7 +19,13 @@ describe("freshness automation policy", () => {
     expect(npm).toHaveLength(1);
     expect(npm[0].directory).toBe("/");
     expect(npm[0].directories).toBeUndefined();
-    expect(npm[0].groups).toBeUndefined();
+    // Only the Playwright packages are grouped, so a BCD update stays in a pull request of its own.
+    expect(Object.keys(npm[0].groups)).toEqual(["playwright"]);
+    expect(npm[0].groups.playwright.patterns).toEqual([
+      "playwright",
+      "playwright-core",
+      "@playwright/test",
+    ]);
     expect(npm[0]["open-pull-requests-limit"]).toBe(10);
     expect(npm[0].cooldown["semver-patch-days"]).toBe(2);
   });
