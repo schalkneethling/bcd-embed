@@ -108,7 +108,7 @@ Latin subset and only the WOFF2 file, with the Latin `unicode-range` from the pa
 | Typeface       | Package                                  | File shipped                            | Size     | Weights used       |
 | -------------- | ---------------------------------------- | --------------------------------------- | -------- | ------------------ |
 | Inter Tight    | `@fontsource-variable/inter-tight` 5.3.1 | `inter-tight-latin-wght-normal.woff2`   | 44,872 B | 300, 400, 700, 800 |
-| JetBrains Mono | `@fontsource/jetbrains-mono` 5.3.0       | `jetbrains-mono-latin-400-normal.woff2` | 21,168 B | 400                |
+| JetBrains Mono | `@fontsource/jetbrains-mono` 5.3.1       | `jetbrains-mono-latin-400-normal.woff2` | 21,168 B | 400                |
 
 Both packages are licensed under the SIL Open Font License 1.1. Inter Tight is the variable build,
 so one file covers every weight, including the bold of the table's headers and the checked label.
