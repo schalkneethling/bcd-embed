@@ -12,10 +12,10 @@
     "typecheck": "astro sync && tsc --noEmit"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.2",
     "astro": "7.4.13",
-    "astro-mermaid": "2.2.0",
-    "mermaid": "12.3.0"
+    "astro-mermaid": "2.2.1",
+    "mermaid": "12.4.1"
   },
   "devDependencies": {
     "wrangler": "4.166.0"
