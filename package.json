@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@vitest/browser-playwright": "catalog:",
     "oxfmt": "catalog:",
     "playwright": "1.65.1",
