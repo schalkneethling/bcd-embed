@@ -10,10 +10,11 @@
 #      maintainer then approves the staged version with `npm stage approve` and two-factor
 #      authentication (2FA), and publishes the draft release.
 #
-# Changesets' own publish step is not used, because Changesets does not support staged publishing
-# (https://changesets.dev/guide/automating#trusted-publishing): it decides what to publish by asking
-# the registry, which does not list a staged version, so it would stage the same version again on
-# every push until the maintainer approved it. The git tag is this workflow's record instead.
+# Changesets' own publish step is not used. Changesets 3.1.0 can stage a release (`stagedPublishing`
+# in its config, or `changeset publish --stage`;
+# https://github.com/changesets/changesets/releases/tag/%40changesets/cli%403.1.0), but it needs
+# Changesets installed, and the stage job holds the OIDC token and installs nothing. This workflow
+# stages with `npm stage publish` instead, and its git tag is its record of what it staged.
 #
 # npm's trusted publisher for the package names this file, `release.yml`, and the `publish`
 # environment. Renaming either breaks publishing until the trusted publisher is updated
