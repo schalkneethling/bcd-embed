@@ -1,6 +1,6 @@
 import bcd from "@mdn/browser-compat-data" with { type: "json" };
 import type { Identifier } from "@mdn/browser-compat-data/types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { BcdNormalizationError, normalizeFeatureSubtree } from "../src/index.js";
 

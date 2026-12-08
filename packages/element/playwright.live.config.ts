@@ -18,7 +18,7 @@ export default defineConfig({
   retries: 0,
   use: { baseURL: origin, trace: "retain-on-failure" },
   webServer: {
-    command: `vite --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `vp dev --host 127.0.0.1 --port ${port} --strictPort`,
     url: `${origin}/e2e/fixtures/fetch-mode.html`,
     reuseExistingServer: false,
   },

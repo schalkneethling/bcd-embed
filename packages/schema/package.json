@@ -25,12 +25,12 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "vite build --mode lib && tsc --project tsconfig.build.json && node scripts/copy-json-schemas.mjs && node scripts/package-smoke-test.mjs",
+    "build": "vp build --mode lib && tsc --project tsconfig.build.json && node scripts/copy-json-schemas.mjs && node scripts/package-smoke-test.mjs",
     "generate:fixtures": "node scripts/generate-source-fixtures.mjs",
     "generate:json-schema": "node scripts/generate-json-schemas.mjs",
     "fixtures:report": "node --import tsx scripts/report-fixtures.mjs",
     "schema:validate": "node scripts/validate-contract.mjs",
-    "test": "node scripts/generate-json-schemas.mjs --check && vitest run",
+    "test": "node scripts/generate-json-schemas.mjs --check && vp test run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

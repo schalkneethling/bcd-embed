@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { TableCell } from "../src/model/table-model.js";
 import { ICON_PATHS, statusIcon } from "../src/render/status.js";

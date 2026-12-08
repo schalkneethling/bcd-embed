@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { negotiateEncoding, representationPath } from "../src/encoding.js";
 
 describe("representation negotiation", () => {

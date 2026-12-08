@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 import { chromium } from "playwright";
 import type { Browser, Worker } from "playwright";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { v1NormalizedFixture } from "../packages/schema/src/fixtures/v1.js";
 import { buildWebsite } from "./website-build.js";

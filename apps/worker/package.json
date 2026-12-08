@@ -6,7 +6,7 @@
   "scripts": {
     "build": "wrangler deploy --dry-run --outdir ../../.wrangler/worker-dry-run",
     "deploy": "varlock-wrangler deploy",
-    "test": "vitest run --config ../../vitest.config.ts tests",
+    "test": "vp test run --config ../../vitest.config.ts tests",
     "typecheck": "wrangler types worker-configuration.d.ts --include-runtime=false --check && tsc --noEmit && tsc --noEmit --project tsconfig.test.json",
     "wrangler:types": "wrangler types worker-configuration.d.ts --include-runtime=false",
     "wrangler:dry-run": "wrangler deploy --dry-run --outdir ../../.wrangler/worker-dry-run"

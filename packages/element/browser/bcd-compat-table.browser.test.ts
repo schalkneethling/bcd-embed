@@ -2,7 +2,7 @@
 // The element in data mode, in a real browser (issue #198). Each test assigns a payload to `.data`
 // and reads the document, so it checks what a page gets, not what the template says.
 import type { FeatureResponse } from "@bcd-embed/schema";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import phase1Page from "../../../docs/planning/phase1-markup/index.html?raw";
 import { v1NormalizedFixture } from "../../schema/src/fixtures/v1.js";

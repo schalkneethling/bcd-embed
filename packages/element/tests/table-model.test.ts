@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import type { FeatureResponse, SupportStatement, SupportTargetSupport } from "@bcd-embed/schema";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { v1FixtureCases, v1NormalizedFixture } from "../../schema/src/fixtures/v1.js";
 import { en } from "../src/strings/en.js";

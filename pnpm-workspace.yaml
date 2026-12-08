@@ -27,3 +27,22 @@ allowBuilds:
 minimumReleaseAgeExclude:
   # Security update: replaces the SDK closure containing fast-xml-parser CVEs.
   - "@aws-sdk/client-s3@3.1145.0"
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vitest: 5.1.2
+  vite-plus: 1.9.0
+  # Changesets formats changelogs with `pnpm exec oxfmt`, and CI checks the freshness approvals
+  # file with it, so the root keeps oxfmt. Keep it at the version vite-plus pins, so vp fmt and
+  # those two commands format the same way.
+  oxfmt: 0.81.0
+  "@vitest/browser-playwright": 5.1.2
+overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
+peerDependencyRules:
+  allowAny:
+    - vite
+    - vitest
+  allowedVersions:
+    vite: "*"
+    vitest: "*"

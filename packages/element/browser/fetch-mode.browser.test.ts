@@ -3,7 +3,7 @@
 // live for the whole page, so every test asks for a query of its own: a query an earlier test
 // asked for would be answered from the cache.
 import type { FeatureResponse } from "@bcd-embed/schema";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { v1NormalizedFixture } from "../../schema/src/fixtures/v1.js";
 import { BcdCompatTable, LOADED_ATTRIBUTE } from "../src/bcd-compat-table.js";

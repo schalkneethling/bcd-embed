@@ -3,7 +3,7 @@
 // Stylelint rule checks this: the root configuration has `stylelint-config-standard` and
 // `stylelint-plugin-use-baseline` only. So this test scans each declaration in `src/styles`.
 import type { Declaration } from "postcss";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { readStylesheets } from "./stylesheets.js";
 

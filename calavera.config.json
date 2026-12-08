@@ -1,21 +1,9 @@
 {
   "$schema": "https://calavera.schalkneethling.com/calavera.config.schema.json",
   "version": 1,
-  "profile": "modern",
+  "profile": "default",
   "packageManager": "pnpm",
-  "integrations": [
-    "editorconfig",
-    "typescript",
-    "oxlint",
-    "oxlint-eslint",
-    "oxlint-typescript",
-    "oxlint-unicorn",
-    "oxlint-oxc",
-    "oxfmt",
-    "stylelint",
-    "stylelint-standard",
-    "stylelint-baseline"
-  ],
+  "integrations": ["editorconfig", "stylelint", "stylelint-standard", "stylelint-baseline"],
   "integrationOptions": {
     "stylelint-baseline": {
       "available": 2025,

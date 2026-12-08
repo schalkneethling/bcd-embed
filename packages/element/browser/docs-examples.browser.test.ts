@@ -9,8 +9,8 @@
 // feature client lives for the whole file, so each test that sends a request uses its own query
 // or endpoint.
 import type { FeatureResponse } from "@bcd-embed/schema";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MockInstance } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { MockInstance } from "vite-plus/test";
 
 import { v1NormalizedFixture } from "../../schema/src/fixtures/v1.js";
 import { showTable } from "../examples/data-mode.js";

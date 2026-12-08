@@ -1,7 +1,7 @@
 // Serves the production build of the framework pages (`dist/`, written by e2e/global-setup.ts) for
 // the framework tests' second web server. It reads each file from disk on each request, so it can
 // start before the build has finished: Playwright starts web servers first and runs the global
-// setup after them, and `vite preview` refuses to start without its output directory.
+// setup after them, and `vp preview` refuses to start without its output directory.
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";

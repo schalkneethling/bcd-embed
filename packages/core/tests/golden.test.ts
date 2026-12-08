@@ -1,5 +1,5 @@
 import type { Browsers } from "@mdn/browser-compat-data/types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { featureSchema, supportTargetSchema } from "../../schema/src/index.js";
 import { normalizeFeatureSubtree } from "../src/index.js";

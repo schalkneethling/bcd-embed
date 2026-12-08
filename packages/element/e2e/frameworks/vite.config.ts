@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import react from "@vitejs/plugin-react";
 import vue from "@vitejs/plugin-vue";
-import { defineConfig } from "vite";
+import { defineConfig } from "vite-plus";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
 const frameworksRoot = fileURLToPath(new URL(".", import.meta.url));
@@ -32,7 +32,7 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       // The dev server runs the source, as the other fixture pages do. The build reads the file
-      // that `vite build --mode lib` wrote, which is the file a consumer's bundler reads through
+      // that `vp build --mode lib` wrote, which is the file a consumer's bundler reads through
       // the package's `exports`, so the production pages hold the element as it ships.
       "@schalkneethling/bcd-embed": fileURLToPath(
         new URL(

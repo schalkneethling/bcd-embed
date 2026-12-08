@@ -19,7 +19,7 @@ import {
   snapshotRootSchema,
 } from "@bcd-embed/schema";
 import { Miniflare, Response as MiniflareResponse, convertV4MiniflareOptions } from "miniflare";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { reportError } from "../src/logging.js";
 

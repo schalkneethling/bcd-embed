@@ -6,6 +6,11 @@ are documented in `docs/planning/`.
 ## Getting started
 
 - Run `pnpm install` after pulling changes and before starting work.
+- Run `pnpm exec vp config` once in each new clone or worktree. It points
+  `core.hooksPath` at `.vite-hooks/_` and writes the hook there, so the
+  pre-commit hook runs `vp check --fix` on staged files. `pnpm install` does
+  not do this, because `ignoreScripts` in `pnpm-workspace.yaml` skips every
+  lifecycle script, the root project's included.
 - Run `pnpm exec playwright install --only-shell chromium` once, and again when
   the Playwright version changes. `pnpm check` runs a Chromium Vitest project,
   which fails without the browser.
@@ -18,18 +23,20 @@ are documented in `docs/planning/`.
 
 ## Tooling ownership
 
-Calavera owns `.editorconfig`, `oxlint.json`, `.stylelintrc.json`, and the root
-`tsconfig.json`. Its recipe is `calavera.config.json`, and its ownership state
-is `.calavera/state.json`.
+Vite+ (`vp`) owns linting, formatting, and testing. Their settings live in
+`vite.config.ts` and `vitest.config.ts`.
 
-When changing shared linting, formatting, or TypeScript policy:
+Calavera owns `.editorconfig` and `.stylelintrc.json`. Its recipe is
+`calavera.config.json`, and its ownership state is `.calavera/state.json`. The
+root `tsconfig.json` is the project's own file, and workspace TypeScript files
+may extend it.
+
+When changing EditorConfig or Stylelint policy:
 
 1. Update the Calavera recipe rather than hand-editing managed files.
 2. Run `pnpm dlx create-project-calavera apply --dry-run` and inspect the result.
 3. Apply the recipe only after the dry run is understood.
 4. Run `pnpm check`.
-
-Workspace-specific TypeScript files may extend the managed root configuration.
 
 ## Architecture guardrails
 

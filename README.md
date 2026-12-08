@@ -240,8 +240,9 @@ file to read JSON from standard input. The fixture report also supports
 
 ## Tooling
 
-[Calavera](https://calavera.schalkneethling.com/) owns the shared formatting,
-linting, and TypeScript policy. Its repeatable recipe is stored in
+[Vite+](https://viteplus.dev/) owns linting, formatting, and testing, configured in
+`vite.config.ts` and `vitest.config.ts`. [Calavera](https://calavera.schalkneethling.com/)
+owns the EditorConfig and Stylelint policy. Its repeatable recipe is stored in
 `calavera.config.json`. Preview a tooling update before applying it:
 
 ```sh

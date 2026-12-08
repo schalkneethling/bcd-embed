@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import bcd from "@mdn/browser-compat-data" with { type: "json" };
 import type { Identifier, SimpleSupportStatement } from "@mdn/browser-compat-data/types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { parseNote, parseNoteWithSteps, SUPPORTED_NOTE_TAGS } from "../src/model/note.js";
 import type { NoteSegment } from "../src/model/note.js";

@@ -1,8 +1,22 @@
 {
   "extends": ["stylelint-config-standard"],
-  "ignoreFiles": ["coverage/**", "dist/**", "dist-web/**", "node_modules/**"],
+  "ignoreFiles": [
+    "coverage/**",
+    "dist/**",
+    "**/dist/**",
+    "**/dist-types/**",
+    "dist-web/**",
+    "node_modules/**",
+    ".claude/worktrees/**"
+  ],
   "plugins": ["stylelint-plugin-use-baseline"],
   "rules": {
-    "plugin/use-baseline": true
+    "plugin/use-baseline": [
+      true,
+      {
+        "available": 2025,
+        "severity": "error"
+      }
+    ]
   }
 }

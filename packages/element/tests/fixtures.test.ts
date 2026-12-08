@@ -1,6 +1,6 @@
 import { featureResponseSchema } from "@bcd-embed/schema";
 import type { SupportStatement } from "@bcd-embed/schema";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { messageCases } from "./fixtures/message-cases.js";
 

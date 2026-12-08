@@ -7,7 +7,7 @@
 // colour. A border colour is held to 3:1 as well, so cell boundaries stay visible, although WCAG
 // does not require it of a table's borders. Any other colour would be text, so it needs 4.5:1.
 import type { Declaration, Rule } from "postcss";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { CANVAS } from "./canvas.js";
 import { readStylesheet, readStylesheets } from "./stylesheets.js";

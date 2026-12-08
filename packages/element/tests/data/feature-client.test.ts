@@ -1,5 +1,5 @@
 import { featureKeySchema } from "@bcd-embed/schema";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { v1NormalizedFixture } from "../../../schema/src/fixtures/v1.js";
 import {

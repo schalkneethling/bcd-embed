@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import bcd from "@mdn/browser-compat-data" with { type: "json" };
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 const readMutation = vi.hoisted(() => ({
   enabled: false,

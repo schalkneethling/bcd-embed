@@ -15,7 +15,7 @@
 // `container-type: normal` and `content-visibility: visible` make no container and apply no
 // containment, so they are allowed. The units are flagged by `stylelint-plugin-use-baseline` as
 // well. e2e/layout.e2e.ts checks the computed styles around the rendered table.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { readStylesheets } from "./stylesheets.js";
 

@@ -25,7 +25,7 @@ export default defineConfig({
   use: { baseURL: origin, trace: "retain-on-failure" },
   webServer: [
     {
-      command: `vite --host 127.0.0.1 --port ${port} --strictPort`,
+      command: `vp dev --host 127.0.0.1 --port ${port} --strictPort`,
       url: `${origin}/e2e/fixtures/data-mode.html`,
       reuseExistingServer: false,
     },
@@ -33,7 +33,7 @@ export default defineConfig({
     // the production build that the global setup writes. Each server has its own port, and the
     // tests name the origin they use, so one test file covers both builds.
     {
-      command: `vite --config e2e/frameworks/vite.config.ts --host 127.0.0.1 --port ${FRAMEWORK_DEV_PORT} --strictPort`,
+      command: `vp dev --config e2e/frameworks/vite.config.ts --host 127.0.0.1 --port ${FRAMEWORK_DEV_PORT} --strictPort`,
       url: `${frameworkDevOrigin}/e2e/frameworks/react/index.html`,
       reuseExistingServer: false,
     },
