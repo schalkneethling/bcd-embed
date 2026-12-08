@@ -1,7 +1,16 @@
 name: Freshness
 
+# The gate runs on `pull_request`, not `pull_request_target`: GitHub blocks `pull_request_target`
+# in public repositories by default, and this job needs neither a secret nor a write token. A
+# Dependabot `pull_request` run gets a read-only token and no repository secrets. The gate
+# still runs only the scripts of the base commit and reads the candidate as data. A `pull_request`
+# run takes this file from the pull request's merge commit, so a change to it takes effect in
+# that pull request's own run. A Dependabot version update edits manifests, the lockfile, and
+# `uses:` pins, and for any such change that is not a BCD bump the gate stops before it generates
+# anything. The privileged follow-up work, enabling auto-merge and reporting a failure to Sentry,
+# lives in `freshness-followup.yml`.
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - main
     types:
@@ -15,8 +24,6 @@ permissions:
 jobs:
   freshness:
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.user.id == 49699333 && github.event.pull_request.user.type == 'Bot' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.repo.full_name == github.repository
-    outputs:
-      kind: ${{ steps.input.outputs.kind }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -95,47 +102,3 @@ jobs:
         if: steps.input.outputs.kind == 'bcd'
         # Approvals come from the trusted base checkout, never from the candidate.
         run: node base/scripts/compare-freshness-output.mjs --baseline "$RUNNER_TEMP/base-output" --candidate "$RUNNER_TEMP/candidate-output" --approvals base/.github/freshness-approvals.json
-
-  enable-auto-merge:
-    needs: freshness
-    if: vars.BCD_EMBED_AUTO_MERGE_ENABLED == 'true' && needs.freshness.result == 'success' && needs.freshness.outputs.kind == 'bcd'
-    permissions:
-      actions: read
-      checks: read
-      contents: write
-      pull-requests: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out trusted base revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-          ref: ${{ github.event.pull_request.base.sha }}
-
-      - name: Enable protected auto-merge at this exact head
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_SHA: ${{ github.event.pull_request.head.sha }}
-          AUTO_MERGE_ENABLED: ${{ vars.BCD_EMBED_AUTO_MERGE_ENABLED }}
-        run: node scripts/enable-auto-merge.mjs
-
-  notify-failure:
-    needs:
-      - freshness
-      - enable-auto-merge
-    if: always() && (needs.freshness.result == 'failure' || needs.enable-auto-merge.result == 'failure')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out trusted base revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-          ref: ${{ github.event.pull_request.base.sha }}
-
-      - name: Report failure when an operator configured Sentry
-        env:
-          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-        run: node scripts/notify-sentry.mjs freshness failure
