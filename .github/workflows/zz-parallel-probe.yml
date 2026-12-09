@@ -31,3 +31,16 @@ jobs:
         run: sleep 20
       - wait: [a, b]
       - run: echo "elapsed=$(( $(date +%s) - start ))s"
+  failing-background:
+    runs-on: ubuntu-latest
+    steps:
+      - id: a
+        background: true
+        run: sleep 3
+      - id: b
+        background: true
+        run: sleep 3 && exit 1
+      - name: Wait for both
+        wait: [a, b]
+      - name: Must not run after a failed background step
+        run: echo gate-ran

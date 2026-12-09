@@ -77,12 +77,16 @@ jobs:
           NODE
 
       - name: Generate trusted baseline output
+        id: generate-base
+        background: true
         if: steps.input.outputs.kind == 'bcd'
         run: |
           pnpm --dir "$GITHUB_WORKSPACE/base" --recursive --filter @bcd-embed/generator... run build
           node base/packages/generator/dist/bin.js --out "$RUNNER_TEMP/base-output" --generated "${{ steps.window.outputs.generated }}" --expires "${{ steps.window.outputs.expires }}"
 
       - name: Generate candidate output with trusted source only
+        id: generate-candidate
+        background: true
         if: steps.input.outputs.kind == 'bcd'
         run: |
           mkdir "$RUNNER_TEMP/candidate-trusted"
@@ -97,6 +101,9 @@ jobs:
           pnpm --dir "$RUNNER_TEMP/candidate-trusted" install --frozen-lockfile --ignore-scripts
           pnpm --dir "$RUNNER_TEMP/candidate-trusted" --recursive --filter @bcd-embed/generator... run build
           node "$RUNNER_TEMP/candidate-trusted/packages/generator/dist/bin.js" --out "$RUNNER_TEMP/candidate-output" --generated "${{ steps.window.outputs.generated }}" --expires "${{ steps.window.outputs.expires }}"
+
+      - name: Wait for both generated output trees
+        wait: [generate-base, generate-candidate]
 
       - name: Gate the generated output diff, not the input diff
         if: steps.input.outputs.kind == 'bcd'
