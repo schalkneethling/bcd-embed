@@ -25,13 +25,21 @@ const pnpmVersion = rootManifest.packageManager.replace(/^pnpm@/, "");
 // Runs in the container, as root, in /work. The arguments for Playwright arrive as "$@".
 const containerScript = `
 set -euo pipefail
+# Root owns what the container wrote: the snapshots, the test results, and the two builds that
+# Playwright's global setup makes (e2e/global-setup.ts). The trap hands them back to the host user
+# on every exit, including a failed install or a Playwright run that stops after a partial build,
+# because a root-owned dist/ would block the next host build.
+give_back() {
+  chown -R "$HOST_UID:$HOST_GID" \
+    packages/element/e2e/__snapshots__ \
+    packages/element/test-results \
+    packages/element/dist \
+    packages/element/e2e/frameworks/dist 2>/dev/null || true
+}
+trap give_back EXIT
 npm install --global --silent pnpm@${pnpmVersion}
 pnpm install --frozen-lockfile --filter @schalkneethling/bcd-embed...
-status=0
-pnpm --filter @schalkneethling/bcd-embed run test:visual:run "$@" || status=$?
-# Root owns what the container wrote. Give it back to the host user.
-chown -R "$HOST_UID:$HOST_GID" packages/element/e2e/__snapshots__ packages/element/test-results 2>/dev/null || true
-exit $status
+pnpm --filter @schalkneethling/bcd-embed run test:visual:run "$@"
 `;
 
 const volume = (name: string, path: string): string[] => [
