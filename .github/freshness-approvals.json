@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "baselineVersion": "8.1.10",
+    "candidateVersion": "8.1.12",
+    "baselineSemanticDigest": "85c439c4d465e2bf88a38dd4dc21152758350a92f1cb9209eaa49287bcd00c8c",
+    "candidateSemanticDigest": "666fba37633290a2cb14a491d8c82a95decd9c0a295b8de4a30b448eb93f7206",
+    "reason": "BCD 8.1.11 and 8.1.12: 366 features added (HTMLElement constructors, Web Bluetooth scanning), 23 removed, 2312 changed. Counts match the raw package diff."
+  }
+]
