@@ -5,7 +5,7 @@ name: Element browser
 # `pnpm check` in ci.yml.
 #
 # The `element-browser` job at the end is a required status check, so a failed or cancelled browser
-# run blocks the merge. A required check must report on every pull request, so the workflow has no
+# or visual run blocks the merge. A required check must report on every pull request, so the workflow has no
 # `paths` filter: a filtered workflow does not run on a pull request outside the filter, and GitHub
 # then leaves the required check pending forever. The `changes` job decides whether the tests need
 # to run instead, and when they do not, `element-browser` still reports success.
@@ -128,10 +128,57 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # The visual snapshot tests (packages/element/e2e/layout.visual.ts). A snapshot depends on the
+  # operating system, its fonts, and the browser build, so they run in the official Playwright
+  # image, whose tag is the installed Playwright version. `pnpm --filter @schalkneethling/bcd-embed
+  # test:visual` runs the same image on a developer's machine (scripts/visual-image.ts), and
+  # `tests/visual-image.test.ts` fails when the tag and the installed version differ. All three
+  # engines are in the image, so one job covers them.
+  visual:
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      # Playwright's guidance for Docker: an init process reaps zombies, and the shared IPC
+      # namespace keeps Chromium from running out of shared memory.
+      options: --init --ipc=host
+    env:
+      # Firefox needs a home directory that the container's user owns.
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - name: Install the element workspace
+        run: pnpm install --frozen-lockfile --filter @schalkneethling/bcd-embed...
+
+      - name: Run the visual tests
+        run: >-
+          pnpm --filter @schalkneethling/bcd-embed run test:visual:run
+          --forbid-only --reporter=list,github
+
+      # Only after a failure. The test results hold the actual and diff images beside the
+      # baseline, which show what changed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: element-visual-results
+          path: packages/element/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
   # The required status check. It passes when the browsers passed or had nothing to test, and
-  # fails when any engine failed or was cancelled, or when `changes` itself failed.
+  # fails when any engine or the visual job failed or was cancelled, or when `changes` itself failed.
   element-browser:
-    needs: [changes, browser]
+    needs: [changes, browser, visual]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -139,8 +186,9 @@ jobs:
       - env:
           CHANGES: ${{ needs.changes.result }}
           BROWSERS: ${{ needs.browser.result }}
+          VISUAL: ${{ needs.visual.result }}
         run: |
-          case "$CHANGES/$BROWSERS" in
-            success/success | success/skipped) echo "Element browser: $BROWSERS" ;;
-            *) echo "::error::Browser tests did not pass (changes: $CHANGES, browsers: $BROWSERS)"; exit 1 ;;
+          case "$CHANGES/$BROWSERS/$VISUAL" in
+            success/success/success | success/skipped/skipped) echo "Element browser: $BROWSERS, visual: $VISUAL" ;;
+            *) echo "::error::Browser tests did not pass (changes: $CHANGES, browsers: $BROWSERS, visual: $VISUAL)"; exit 1 ;;
           esac

@@ -1,6 +1,9 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    // scripts/test-visual.ts runs under Node's type stripping, which needs the `.ts` extension in
+    // a relative import.
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "paths": {
       "@bcd-embed/schema": ["../schema/src/index.ts"],
@@ -11,6 +14,7 @@
     "*.ts",
     "src/**/*.ts",
     "tests/**/*.ts",
+    "scripts/**/*.ts",
     "screen-reader/**/*.ts",
     "browser/**/*.ts",
     "e2e/**/*.ts",
