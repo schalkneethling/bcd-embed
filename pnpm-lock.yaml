@@ -100,8 +100,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@mdn/browser-compat-data':
-        specifier: 8.1.10
-        version: 8.1.10
+        specifier: 8.1.12
+        version: 8.1.12
       '@schalkneethling/bcd-embed':
         specifier: workspace:*
         version: link:../../packages/element
@@ -154,8 +154,8 @@ importers:
         specifier: 5.20261203.1
         version: 5.20261203.1
       '@mdn/browser-compat-data':
-        specifier: 8.1.10
-        version: 8.1.10
+        specifier: 8.1.12
+        version: 8.1.12
       '@varlock/cloudflare-integration':
         specifier: 1.6.4
         version: 1.6.4(@voidzero-dev/vite-plus-core@8.4.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(varlock@1.25.0)(wrangler@4.171.0(@cloudflare/workers-types@5.20261203.1)(@types/node@26.6.11)(vitest@5.1.2))
@@ -175,8 +175,8 @@ importers:
         specifier: workspace:*
         version: link:../schema
       '@mdn/browser-compat-data':
-        specifier: 8.1.10
-        version: 8.1.10
+        specifier: 8.1.12
+        version: 8.1.12
 
   packages/element:
     dependencies:
@@ -206,8 +206,8 @@ importers:
         specifier: 0.21.0
         version: 0.21.0(@guidepup/guidepup@0.39.0(supports-color@10.2.2))(@playwright/test@1.65.2)
       '@mdn/browser-compat-data':
-        specifier: 8.1.10
-        version: 8.1.10
+        specifier: 8.1.12
+        version: 8.1.12
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -260,8 +260,8 @@ importers:
         specifier: workspace:*
         version: link:../schema
       '@mdn/browser-compat-data':
-        specifier: 8.1.10
-        version: 8.1.10
+        specifier: 8.1.12
+        version: 8.1.12
       ajv:
         specifier: 8.20.0
         version: 8.20.0
@@ -295,8 +295,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@mdn/browser-compat-data':
-        specifier: 8.1.10
-        version: 8.1.10
+        specifier: 8.1.12
+        version: 8.1.12
       ajv:
         specifier: 8.20.0
         version: 8.20.0
@@ -1513,8 +1513,8 @@ packages:
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
 
-  '@mdn/browser-compat-data@8.1.10':
-    resolution: {integrity: sha512-hz+rLSYXWOcBI8OF+xMzVpA1vxbtYbYSPLPiw/IhKMTiKL7L5+YuyGDPr+QKhnRsgYERxvi4MYc0J74JTakD7A==}
+  '@mdn/browser-compat-data@8.1.12':
+    resolution: {integrity: sha512-4/i7u+KCjhfpOcjfb+zpRKytIBMXUX9gLfjqA6EAAUhtOdpXHFqh+gW4VovJti1kWNTwpeaFQCyqV4GtHp2EQA==}
 
   '@mermaid-js/parser@2.0.1':
     resolution: {integrity: sha512-j37dj/h6p6pots1L7pLPPNuABEEu9WP4OYg9pW1g+nYG331j0+3canE9OagtYdytYvdSAMG+2fKU5cxep6LgjA==}
@@ -6738,7 +6738,7 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
-  '@mdn/browser-compat-data@8.1.10': {}
+  '@mdn/browser-compat-data@8.1.12': {}
 
   '@mermaid-js/parser@2.0.1':
     dependencies:
