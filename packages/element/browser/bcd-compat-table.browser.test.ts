@@ -934,6 +934,29 @@ describe("fallback content", () => {
     expect(element.querySelectorAll("table")).toHaveLength(1);
   });
 
+  it("removes two copied containers that arrive next to each other in one pass", async () => {
+    const element = await mountPhase1();
+    const container = element.querySelector(`.${RENDER_CONTAINER_CLASS}`);
+    const staleContainer = (): HTMLDivElement => {
+      const stale = document.createElement("div");
+      stale.className = RENDER_CONTAINER_CLASS;
+      stale.append(document.createElement("table"));
+      return stale;
+    };
+    const first = staleContainer();
+    const second = staleContainer();
+
+    // `children` is live: removing `first` while reading it moves `second` into its index, so a
+    // pass over the live collection skips `second`. Its removal would then wait for the next
+    // observer call, which runs after this one microtask.
+    element.append(first, second);
+    await Promise.resolve();
+
+    expect(first.parentNode).toBeNull();
+    expect(second.parentNode).toBeNull();
+    expect([...element.querySelectorAll(`.${RENDER_CONTAINER_CLASS}`)]).toEqual([container]);
+  });
+
   it("keeps one container when the element is removed and added again", async () => {
     const element = await mountPhase1();
     const container = element.querySelector(`.${RENDER_CONTAINER_CLASS}`);
