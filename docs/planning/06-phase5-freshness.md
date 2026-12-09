@@ -39,7 +39,9 @@ required `Freshness / freshness` check, and a maintainer reviews it before merge
 Anything that needs a write token or a secret lives in `freshness-followup.yml`. It rejects any changed path beyond the four BCD
 manifests and `pnpm-lock.yaml`, confirms all four pins match, and checks the
 candidate lock integrity against npm's public registry. Candidate source is
-never built or executed. The base generator produces both output trees;
+never built or executed. The base generator produces both output trees, in
+parallel as background steps, followed by a `wait` that fails the job if either
+failed;
 candidate manifests and lockfile are copied into a trusted base tree and
 installed with `--ignore-scripts`. Trusted base dependencies are installed before
 the YAML parser runs. Structural lockfile checks reject arbitrary BCD tarballs,
