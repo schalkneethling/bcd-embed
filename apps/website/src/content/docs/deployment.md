@@ -132,7 +132,8 @@ Errors go to the `bcd-embed` project in the `schalkneethling` Sentry
 organization, which stores its data in the EU region. The deployed Worker and
 the freshness workflows' failure jobs both report to it with the same DSN. The
 workflows read it from the repository secret `SENTRY_DSN`, because their
-`notify-failure` jobs run without a GitHub environment.
+`notify-failure` jobs (in `freshness-followup.yml` and `freshness-backstop.yml`)
+run without a GitHub environment.
 
 Three settings in Sentry belong to this setup, not to this repository:
 

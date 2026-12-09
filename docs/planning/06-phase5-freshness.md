@@ -28,11 +28,20 @@ package's `source-fragments.json`, a frozen BCD 8.1.3 snapshot.
 `Freshness` runs only for same-repository Dependabot pull requests targeting `main`.
 The guard verifies login, immutable account ID `49699333`, bot type, and both
 head and base repositories. Its
-`pull_request_target` workflow checks out the base SHA as trusted source and
-the candidate SHA as data. It rejects any changed path beyond the four BCD
+`pull_request` workflow checks out the base SHA as trusted source and
+the candidate SHA as data. It uses `pull_request`, not `pull_request_target`,
+because GitHub blocks `pull_request_target` in public repositories by default
+and the gate needs neither a write token nor a secret. A Dependabot
+`pull_request` run has a read-only token and no repository secrets. The
+workflow file comes from the merge commit, so a pull request that edits
+`freshness.yml` runs its own edit. That edit can change only the result of the
+required `Freshness / freshness` check, and a maintainer reviews it before merge.
+Anything that needs a write token or a secret lives in `freshness-followup.yml`. It rejects any changed path beyond the four BCD
 manifests and `pnpm-lock.yaml`, confirms all four pins match, and checks the
 candidate lock integrity against npm's public registry. Candidate source is
-never built or executed. The base generator produces both output trees;
+never built or executed. The base generator produces both output trees, in
+parallel as background steps, followed by a `wait` that fails the job if either
+failed;
 candidate manifests and lockfile are copied into a trusted base tree and
 installed with `--ignore-scripts`. Trusted base dependencies are installed before
 the YAML parser runs. Structural lockfile checks reject arbitrary BCD tarballs,
@@ -150,14 +159,23 @@ Auto-merge defaults off. Prerequisites before turning it on:
   `Freshness / freshness` must be added as a required check before setting
   `BCD_EMBED_AUTO_MERGE_ENABLED`.
 
-The merge job needs `contents: write` (in addition to `pull-requests: write`)
-because enabling auto-merge is a write to the repository. The workflow's
-top-level permissions stay read-only, and the job only checks out the trusted
-base revision and runs its script; it never checks out or runs candidate code,
-which is what makes the broader permission safe.
+The merge job lives in `freshness-followup.yml`, a `workflow_run` workflow that
+starts when `Freshness` completes. GitHub always reads a `workflow_run`
+definition from the default branch, so a pull request cannot change it. The job
+needs `contents: write` (in addition to `pull-requests: write`) because enabling
+auto-merge is a write to the repository. The workflow's top-level permissions
+stay read-only, and the job only checks out the default branch and runs its
+script; it never checks out or runs candidate code, which is what makes the
+broader permission safe. Everything it reads from the triggering run (the pull
+request number, the head SHA, the run ID) is treated as data, and the script
+checks it against the API: the pull request must be an open, same-repository
+Dependabot pull request whose head is that SHA, and the `Freshness` run's
+`freshness` job must have passed its output-diff step at that SHA. A pull
+request whose `Freshness` job was skipped, or whose BCD step was skipped
+because the update was not a BCD update, is left alone without an alert.
 
 Set repository variable `BCD_EMBED_AUTO_MERGE_ENABLED`
-to exactly `true` only after configuring the rules below. The merge job waits
+to exactly `true` only after configuring the rules below. The script waits
 for the latest CI run at the checked candidate SHA and verifies `CI / check`
 has `success`, not skipped or neutral. It rechecks the trusted PR immediately
 before `gh pr merge --auto --squash --match-head-commit`; no administrative

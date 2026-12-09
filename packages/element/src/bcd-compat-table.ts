@@ -304,6 +304,8 @@ export class BcdCompatTable extends LitElement implements BcdCompatTableElement 
    * because removing one from the live collection while reading it would skip the next.
    */
   #removeStaleContainers(): void {
+    // The rule sees an iterable, not a live collection, so it cannot tell that the copy is needed.
+    // oxlint-disable-next-line unicorn/no-useless-spread
     for (const child of [...this.children]) {
       if (child !== this.renderRoot && child.classList.contains(RENDER_CONTAINER_CLASS)) {
         child.remove();
