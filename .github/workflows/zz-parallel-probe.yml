@@ -1,0 +1,33 @@
+name: Parallel probe
+on:
+  push:
+    branches:
+      - ci/freshness-parallel-generation
+permissions:
+  contents: read
+jobs:
+  skipped-background:
+    runs-on: ubuntu-latest
+    steps:
+      - id: a
+        background: true
+        if: false
+        run: echo should-not-run
+      - id: b
+        background: true
+        if: false
+        run: echo should-not-run
+      - wait: [a, b]
+      - run: echo after-wait-with-skipped-steps
+  timed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "start=$(date +%s)" >> "$GITHUB_ENV"
+      - id: a
+        background: true
+        run: sleep 20
+      - id: b
+        background: true
+        run: sleep 20
+      - wait: [a, b]
+      - run: echo "elapsed=$(( $(date +%s) - start ))s"
