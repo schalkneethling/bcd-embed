@@ -90,6 +90,22 @@ describe("freshness automation policy", () => {
     expect(last.env.FRESHNESS_RUN_ID).toBe("${{ github.event.workflow_run.id }}");
   });
 
+  it("generates both output trees in parallel and waits for both before the gate", async () => {
+    const workflow = parse(await read("../.github/workflows/freshness.yml"));
+    const steps = workflow.jobs.freshness.steps;
+    const generators = steps.filter((step: { name: string }) => step.name.startsWith("Generate "));
+    expect(generators.map((step: { id: string }) => step.id)).toEqual([
+      "generate-base",
+      "generate-candidate",
+    ]);
+    for (const step of generators) expect(step.background).toBe(true);
+    const wait = steps.findIndex((step: { wait?: string[] }) => step.wait !== undefined);
+    expect(steps[wait].wait).toEqual(["generate-base", "generate-candidate"]);
+    // A failed background step fails the wait, which skips the gate, so the gate never sees a half-built tree.
+    expect(steps[wait + 1].name).toBe("Gate the generated output diff, not the input diff");
+    expect(wait).toBeGreaterThan(steps.indexOf(generators.at(-1)));
+  });
+
   it("reads reviewed approvals from the trusted base checkout only", async () => {
     const workflow = parse(await read("../.github/workflows/freshness.yml"));
     const gate = workflow.jobs.freshness.steps.find(

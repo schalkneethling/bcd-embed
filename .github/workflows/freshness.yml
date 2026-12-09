@@ -102,6 +102,7 @@ jobs:
           pnpm --dir "$RUNNER_TEMP/candidate-trusted" --recursive --filter @bcd-embed/generator... run build
           node "$RUNNER_TEMP/candidate-trusted/packages/generator/dist/bin.js" --out "$RUNNER_TEMP/candidate-output" --generated "${{ steps.window.outputs.generated }}" --expires "${{ steps.window.outputs.expires }}"
 
+      # A failed background step fails this wait, which skips the gate below.
       - name: Wait for both generated output trees
         wait: [generate-base, generate-candidate]
 
