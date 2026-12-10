@@ -14,14 +14,23 @@ const pull = {
   base: { ref: "main", repo: { full_name: repository } },
   state: "open",
 };
-const job = {
+type Job = {
+  name: string;
+  workflow_name: string;
+  head_sha: string;
+  status: string;
+  conclusion: string | null;
+  steps?: { name: string; conclusion: string }[];
+};
+
+const job: Job = {
   name: "check",
   workflow_name: "CI",
   head_sha: sha,
   status: "completed",
   conclusion: "success",
 };
-const freshnessJob = {
+const freshnessJob: Job = {
   name: "freshness",
   workflow_name: "Freshness",
   head_sha: sha,
@@ -40,24 +49,32 @@ const env = {
   PR_SHA: sha,
 };
 
-const transport = (candidatePull = pull, candidateJob = job, candidateFreshness = freshnessJob) => {
+// A pull request object, or a function that returns one for the nth read of the pull endpoint.
+type CandidatePull = typeof pull | ((read: number) => typeof pull);
+
+const transport = (
+  candidatePull: CandidatePull = pull,
+  candidateJob: Job = job,
+  candidateFreshness: Job = freshnessJob,
+) => {
   const calls: string[][] = [];
   let reads = 0;
   const execute = (_command: string, args: string[]) => {
     calls.push(args);
-    if (args[0] === "pr") return "";
-    if (args[1].includes("/pulls/")) {
+    const [subcommand, endpoint = ""] = args;
+    if (subcommand === "pr") return "";
+    if (endpoint.includes("/pulls/")) {
       reads += 1;
       return JSON.stringify([
         typeof candidatePull === "function" ? candidatePull(reads) : candidatePull,
       ]);
     }
-    if (args[1].includes("/workflows/"))
+    if (endpoint.includes("/workflows/"))
       return JSON.stringify([
         { workflow_runs: [{ id: 42, head_sha: sha, event: "pull_request" }] },
       ]);
     // The Freshness run (id 7) and the CI run (id 42) have separate jobs endpoints.
-    if (args[1].includes("/runs/7/jobs")) return JSON.stringify([{ jobs: [candidateFreshness] }]);
+    if (endpoint.includes("/runs/7/jobs")) return JSON.stringify([{ jobs: [candidateFreshness] }]);
     return JSON.stringify([{ jobs: [candidateJob] }]);
   };
   return { calls, execute };
@@ -85,7 +102,7 @@ describe("exact-head auto-merge integration", () => {
       "--match-head-commit",
       sha,
     ]);
-    expect(fake.calls.filter((call) => call[1].includes("/pulls/"))).toHaveLength(2);
+    expect(fake.calls.filter((call) => call[1]?.includes("/pulls/"))).toHaveLength(2);
   });
 
   it.each(["failure", "neutral", "skipped", null])("blocks a %s CI conclusion", (conclusion) => {

@@ -10,6 +10,15 @@ import { BCD_MANIFESTS, parseReviewApprovals } from "../scripts/freshness-policy
 
 const read = (path: string) => readFile(new URL(path, import.meta.url), "utf8");
 
+// The fields of a parsed workflow step that these tests read.
+type Step = {
+  id?: string;
+  name?: string;
+  uses?: string;
+  run?: string;
+  env?: Record<string, string>;
+};
+
 describe("freshness automation policy", () => {
   it("updates BCD from the root directory only, without changing existing cooldowns", async () => {
     const dependabot = parse(await read("../.github/dependabot.yml"));
@@ -56,13 +65,13 @@ describe("freshness automation policy", () => {
     expect(freshness.if).toContain("head.repo.full_name == github.repository");
     expect(freshness.steps[0].with.ref).toBe("${{ github.event.pull_request.base.sha }}");
     expect(freshness.steps[1].with.ref).toBe("${{ github.event.pull_request.head.sha }}");
-    const setup = freshness.steps.find((step) => step.name === "Install pnpm");
+    const setup = freshness.steps.find((step: Step) => step.name === "Install pnpm");
     expect(setup.with.package_json_file).toBe("base/package.json");
-    const gate = freshness.steps.find((step) => step.id === "input");
+    const gate = freshness.steps.find((step: Step) => step.id === "input");
     expect(gate.run.indexOf("install --frozen-lockfile --ignore-scripts")).toBeLessThan(
       gate.run.indexOf("node base/scripts/freshness-gate.mjs"),
     );
-    for (const step of freshness.steps.filter((step) => step.name.startsWith("Generate "))) {
+    for (const step of freshness.steps.filter((step: Step) => step.name?.startsWith("Generate "))) {
       expect(step.if).toBe("steps.input.outputs.kind == 'bcd'");
     }
     expect(workflow.jobs["enable-auto-merge"]).toBeUndefined();
@@ -180,10 +189,10 @@ describe("freshness automation policy", () => {
     expect(workflow.jobs["notify-failure"].needs).toEqual(["prepare-artifacts", "publish"]);
     expect(workflow.jobs["notify-failure"].if).toContain("github.ref == 'refs/heads/main'");
     expect(
-      publisher.steps.some((step) => step.uses?.startsWith("actions/download-artifact@")),
+      publisher.steps.some((step: Step) => step.uses?.startsWith("actions/download-artifact@")),
     ).toBe(false);
     for (const job of [workflow.jobs["prepare-artifacts"], publisher]) {
-      for (const step of job.steps.filter((step) =>
+      for (const step of job.steps.filter((step: Step) =>
         step.uses?.startsWith("actions/upload-artifact@"),
       )) {
         expect(step.with["include-hidden-files"]).toBe(true);
@@ -257,9 +266,9 @@ describe("freshness automation policy", () => {
       expect(await publish([], '{"stale":true}')).not.toContain("--approval-file");
 
       const args = await publish(["Bootstrap has no approved baseline."], '{"approved":true}');
-      const file = args[args.indexOf("--approval-file") + 1];
-      expect(file).toBe(join(root, "approval.json"));
-      expect(await readFile(file, "utf8")).toBe('{"approved":true}');
+      const approvalFile = join(root, "approval.json");
+      expect(args[args.indexOf("--approval-file") + 1]).toBe(approvalFile);
+      expect(await readFile(approvalFile, "utf8")).toBe('{"approved":true}');
       expect(args).toContain("--execute-remote-write");
 
       // A blocked diff with no approval stops before the publisher runs.
@@ -277,7 +286,7 @@ describe("freshness automation policy", () => {
       "../.github/workflows/freshness-backstop.yml",
     ]) {
       const workflow = parse(await read(path));
-      for (const job of Object.values(workflow.jobs)) {
+      for (const job of Object.values(workflow.jobs as Record<string, { steps?: Step[] }>)) {
         for (const step of job.steps ?? []) {
           for (const line of (step.run ?? "").split("\n")) {
             if (line.includes("--filter @bcd-embed/")) {
@@ -322,7 +331,7 @@ describe("freshness automation policy", () => {
   it("reproduces the reviewed candidate window on repeated runs of one commit", async () => {
     const workflow = parse(await read("../.github/workflows/freshness-backstop.yml"));
     const run = workflow.jobs["prepare-artifacts"].steps.find(
-      (step) => step.id === "candidate",
+      (step: Step) => step.id === "candidate",
     ).run;
     const block = run.slice(
       run.indexOf('eval "$('),
@@ -350,10 +359,10 @@ describe("freshness automation policy", () => {
   it("exports reservation timestamps explicitly and keeps builds and generation free of R2 secrets", async () => {
     const workflow = parse(await read("../.github/workflows/freshness-backstop.yml"));
     const steps = workflow.jobs.publish.steps;
-    const reservation = steps.find((step) => step.id === "reservation");
+    const reservation = steps.find((step: Step) => step.id === "reservation");
     const block = reservation.run.slice(reservation.run.indexOf("node - <<'NODE'"));
     const generation = steps.find(
-      (step) =>
+      (step: Step) =>
         step.name ===
         "Generate the exact reviewed or reserved candidate without remote credentials",
     );
@@ -361,7 +370,9 @@ describe("freshness automation policy", () => {
       GENERATED: "${{ steps.reservation.outputs.generated }}",
       EXPIRES: "${{ steps.reservation.outputs.expires }}",
     });
-    for (const step of steps.filter((step) => step.run?.includes("pnpm ") || step === generation)) {
+    for (const step of steps.filter(
+      (step: Step) => step.run?.includes("pnpm ") || step === generation,
+    )) {
       expect(Object.keys(step.env ?? {}).some((key) => key.startsWith("R2_"))).toBe(false);
     }
     const root = await mkdtemp(join(tmpdir(), "bcd-window-"));

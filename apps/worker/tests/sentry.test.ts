@@ -8,10 +8,11 @@ describe("Worker Sentry configuration", () => {
     expect(sentryOptions({ SENTRY_DSN: "   " })).toBeUndefined();
   });
 
-  it("scrubs request and error data before any transport can receive it", () => {
+  it("scrubs request and error data before any transport can receive it", async () => {
     const options = sentryOptions({ SENTRY_DSN: "https://public@example.invalid/1" })!;
-    const event = options.beforeSend!(
+    const event = await options.beforeSend!(
       {
+        type: undefined,
         breadcrumbs: [{ message: "secret" }],
         extra: { secret: "secret" },
         message: "request-path-and-secret",
@@ -25,10 +26,11 @@ describe("Worker Sentry configuration", () => {
     expect(serialized).not.toContain("api.example.test");
   });
 
-  it("keeps only the bounded error class as the exception value", () => {
+  it("keeps only the bounded error class as the exception value", async () => {
     const options = sentryOptions({ SENTRY_DSN: "https://public@example.invalid/1" })!;
-    const event = options.beforeSend!(
+    const event = await options.beforeSend!(
       {
+        type: undefined,
         exception: {
           values: [
             { type: "Error", value: "RangeError" },
@@ -38,23 +40,26 @@ describe("Worker Sentry configuration", () => {
         },
       },
       {},
-    ) as { exception: { values: Array<{ type: string; value: string }> } };
-    expect(event.exception.values).toEqual([
+    );
+    expect(event?.exception?.values).toEqual([
       { type: "WorkerError", value: "RangeError" },
       { type: "WorkerError", value: "WorkerError" },
       { type: "WorkerError", value: "WorkerError" },
     ]);
   });
 
-  it("keeps only the tags the Worker sets, with their fixed values", () => {
+  it("keeps only the tags the Worker sets, with their fixed values", async () => {
     const options = sentryOptions({ SENTRY_DSN: "https://public@example.invalid/1" })!;
-    const keep = options.beforeSend!(
-      { tags: { component: "worker", event: "bcd_embed_worker_error", url: "/secret" } },
+    const keep = await options.beforeSend!(
+      {
+        type: undefined,
+        tags: { component: "worker", event: "bcd_embed_worker_error", url: "/secret" },
+      },
       {},
     );
     expect(keep?.tags).toEqual({ component: "worker", event: "bcd_embed_worker_error" });
-    const drop = options.beforeSend!(
-      { tags: { component: "/secret", event: "request-path-and-secret" } },
+    const drop = await options.beforeSend!(
+      { type: undefined, tags: { component: "/secret", event: "request-path-and-secret" } },
       {},
     );
     expect(drop?.tags).toBeUndefined();

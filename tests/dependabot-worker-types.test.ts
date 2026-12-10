@@ -56,7 +56,7 @@ describe("Dependabot Worker types workflow", () => {
     );
     expect(firstLine).toBe("/* eslint-disable */");
     expect(prefix).toBeDefined();
-    expect(secondLine.startsWith(prefix!)).toBe(true);
+    expect(secondLine?.startsWith(prefix!)).toBe(true);
     // The generate job runs the same script whose output the CI typecheck compares against.
     const worker = JSON.parse(await read("../apps/worker/package.json"));
     expect(worker.scripts.typecheck).toContain(`${worker.scripts["wrangler:types"]} --check`);

@@ -79,6 +79,12 @@ const UNKNOWN_NAMESPACE_KEYS = [
  * @param {string} input.snapshot the snapshot identifier
  * @param {string} input.sourceVersion the BCD version the snapshot came from
  * @param {string} input.contract the contract version
+ * @param {readonly string[]} [input.popularCandidates] keys that must be in the index, listed as
+ *   the popular group
+ * @param {number} [input.sampledCount] how many keys to sample across the sorted index
+ * @param {number} [input.deepCount] how many deep keys to take, spread over the namespaces
+ * @param {number} [input.deepMinSegments] the fewest dot-separated segments a deep key has
+ * @param {number} [input.missingPerNamespace] how many missing keys to make in each namespace
  */
 export const buildKeyList = ({
   indexKeys,

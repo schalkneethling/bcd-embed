@@ -473,9 +473,8 @@ describe("the committed key list (load-test/keys.json)", () => {
     const parts = (version: string) => version.split(".").map(Number);
     const [listed, installed] = [parts(committed.sourceVersion), parts(installedBcdVersion)];
     const firstDifference = listed.findIndex((part, index) => part !== installed[index]);
-    expect(firstDifference === -1 || listed[firstDifference] < installed[firstDifference]).toBe(
-      true,
-    );
+    const listedIsOlder = (listed[firstDifference] ?? 0) < (installed[firstDifference] ?? 0);
+    expect(firstDifference === -1 || listedIsOlder).toBe(true);
   });
 
   it.runIf(keysMatchInstalledBcd)(

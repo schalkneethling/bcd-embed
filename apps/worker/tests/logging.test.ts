@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 const captureException = vi.hoisted(() =>
-  vi.fn(() => {
+  vi.fn<(error: unknown) => never>(() => {
     throw new Error("fake transport unavailable");
   }),
 );

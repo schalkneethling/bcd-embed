@@ -18,7 +18,7 @@
     "schema:check": "pnpm --filter @bcd-embed/schema exec node scripts/generate-json-schemas.mjs --check",
     "schema:validate": "pnpm --filter @bcd-embed/schema schema:validate",
     "test": "vp test run",
-    "typecheck": "pnpm --recursive --if-present run typecheck",
+    "typecheck": "tsc --noEmit && pnpm --recursive --if-present run typecheck",
     "lint:fix": "vp lint --fix . && pnpm lint:styles:fix",
     "quality": "pnpm lint && pnpm format:check && pnpm typecheck",
     "changeset:check": "node scripts/release-changesets.mjs check",

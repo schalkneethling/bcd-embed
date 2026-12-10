@@ -8,5 +8,7 @@
       "@bcd-embed/schema": ["../../packages/schema/src/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "tests/cache.test.ts", "worker-configuration.d.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "worker-configuration.d.ts"],
+  // worker.test.ts drives Miniflare from Node, so tsconfig.test.json checks it with Node types.
+  "exclude": ["tests/worker.test.ts"]
 }
