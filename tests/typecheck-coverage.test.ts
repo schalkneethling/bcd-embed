@@ -23,15 +23,21 @@ const projectDirectories = async (): Promise<string[]> => {
 };
 
 // The tsconfig files one `typecheck` script hands to `tsc`. A bare `tsc` reads `tsconfig.json`.
+// A form this parser does not model fails the test, so it cannot pass by checking the wrong project.
 const projectsOf = (script: string): string[] =>
   script
     .split("&&")
     .map((command) => command.trim())
     .filter((command) => /^tsc\b/.test(command))
-    .map((command) => /(?:--project|-p)\s+(\S+)/.exec(command)?.[1] ?? "tsconfig.json");
+    .map((command) => {
+      if (/\|\||;|\s(?:-b|--build)\b/.test(command)) {
+        throw new Error(`Unsupported typecheck command: ${command}`);
+      }
+      return /\s(?:--project|-p)[\s=]+(\S+)/.exec(command)?.[1] ?? "tsconfig.json";
+    });
 
 describe("pnpm typecheck", () => {
-  it("type-checks every tracked TypeScript file", async () => {
+  it("type-checks every tracked TypeScript file except declaration files", async () => {
     const checked = new Set<string>();
     for (const directory of await projectDirectories()) {
       const manifest = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
@@ -40,7 +46,17 @@ describe("pnpm typecheck", () => {
         for (const file of files) checked.add(relative(root, file));
       }
     }
-    const tracked = await lines("git", ["ls-files", "--", "*.ts", "*.tsx", "*.mts", "*.cts"]);
+    // Declaration files are left out: `skipLibCheck` in the root tsconfig skips every `.d.ts`,
+    // so listing one does not mean `tsc` checked it.
+    const tracked = await lines("git", [
+      "ls-files",
+      "--",
+      "*.ts",
+      "*.tsx",
+      "*.mts",
+      "*.cts",
+      ":(exclude)*.d.ts",
+    ]);
     expect(tracked.filter((file) => !checked.has(file))).toEqual([]);
   }, 60_000);
 });
