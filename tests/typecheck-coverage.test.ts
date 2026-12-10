@@ -22,19 +22,37 @@ const projectDirectories = async (): Promise<string[]> => {
   return (JSON.parse(stdout) as { path: string }[]).map(({ path }) => path);
 };
 
-// The tsconfig files one `typecheck` script hands to `tsc`. A bare `tsc` reads `tsconfig.json`.
-// A form this parser does not model fails the test, so it cannot pass by checking the wrong project.
+// The tsconfig file one `tsc` command checks. A bare `tsc` reads `tsconfig.json`. Only the
+// arguments below are allowed. Any other argument, such as `--noCheck`, `-b` or a trailing `|| true`,
+// fails the test, so it cannot pass for a command that checks less than it lists.
+const projectOf = (command: string): string => {
+  const args = command.split(/\s+/).slice(1);
+  let project = "tsconfig.json";
+  while (args.length > 0) {
+    const arg = args.shift();
+    if (arg === "--noEmit") continue;
+    if (arg?.startsWith("--project=")) {
+      project = arg.slice("--project=".length);
+      continue;
+    }
+    const next = args[0];
+    if ((arg === "--project" || arg === "-p") && next !== undefined) {
+      project = next;
+      args.shift();
+      continue;
+    }
+    throw new Error(`Unsupported typecheck command: ${command}`);
+  }
+  return project;
+};
+
+// The tsconfig files one `typecheck` script hands to `tsc`.
 const projectsOf = (script: string): string[] =>
   script
     .split("&&")
     .map((command) => command.trim())
     .filter((command) => /^tsc\b/.test(command))
-    .map((command) => {
-      if (/\|\||;|\s(?:-b|--build)\b/.test(command)) {
-        throw new Error(`Unsupported typecheck command: ${command}`);
-      }
-      return /\s(?:--project|-p)[\s=]+(\S+)/.exec(command)?.[1] ?? "tsconfig.json";
-    });
+    .map(projectOf);
 
 describe("pnpm typecheck", () => {
   it("type-checks every tracked TypeScript file except declaration files", async () => {
