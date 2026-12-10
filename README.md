@@ -67,7 +67,7 @@ Each package and app has its own README with the details of its behavior.
 
 ## Automation
 
-Nine GitHub Actions workflows live in `.github/workflows/`, and the scripts they
+Ten GitHub Actions workflows live in `.github/workflows/`, and the scripts they
 call live in `scripts/`:
 
 - `ci.yml` runs `pnpm check`, a generation check at full BCD volume, and the
@@ -117,6 +117,14 @@ call live in `scripts/`:
   root `package.json` or `vitest.config.ts`, `pnpm-lock.yaml`,
   `pnpm-workspace.yaml`, or the workflow itself, and always on manual dispatch. Its `element-browser` job is a required check that
   reports on every pull request, like `screen-readers`.
+- `pr-triage.yml` runs [pr-triage](https://github.com/schalkneethling/pr-triage)
+  on pull requests. It posts one advisory comment that says whether the change
+  needs review and whether it needs a person's sign-off. The comment never
+  blocks a merge. It needs the `SUBQ_API_KEY` repository secret, and without it
+  (Dependabot pull requests never get it) the Action logs a warning and exits
+  without failing. It skips bots, forks, and drafts, and never checks out the
+  pull request's code. The Action has no release yet, so the workflow pins a
+  commit SHA that you update by hand.
 - `release.yml` runs on every push to `main`. While changesets are pending it
   opens or updates the Version Packages pull request; after that pull request
   is merged it builds the web component, stages it on npm over OpenID Connect
