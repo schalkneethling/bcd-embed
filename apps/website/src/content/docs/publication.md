@@ -346,7 +346,9 @@ first produces the digests, and the second publishes them.
 2. If the gate blocks the change, the run stops at the step named "Require
    reviewed exact-hash approval when the diff is blocked, and publish", because
    no approval matches yet. Download the run's
-   `bcd-embed-publication-…` artifact and read `publication-diff.json`. The
+   `bcd-embed-publication-…` artifact and read `publication-diff.json`. (The
+   candidate tree is in the same artifact as one `candidate-output.tar.gz`; unpack
+   it with `tar -xzf` only if you need the files.) The
    step before it wrote that file by comparing the candidate with the live
    snapshot in R2, without writing anything. It lists the two digests, the
    feature counts, and any reasons the gate blocked the change.

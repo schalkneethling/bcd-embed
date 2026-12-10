@@ -219,7 +219,11 @@ bytes. A durable reservation overrides that window for interrupted publication.
 Generated/expires values are exported as step outputs and explicitly provided to
 the generator. Install/build and generation steps receive no R2 credentials.
 Only durable read operations and the explicit publisher receive them.
-Both ordinary and protected candidate artifacts preserve the hidden manifest;
+Both ordinary and protected candidate artifacts upload the tree as one
+`candidate-output.tar.gz`, because about 125,000 loose files made
+`upload-artifact` fail with "Maximum call stack size exceeded" (BCD 8.1.12 was
+the first release over the limit). `tar` keeps hidden files, so both archives
+preserve the hidden manifest;
 the protected exact candidate remains available if approval blocks publication.
 Publication failures participate in Sentry notifications.
 

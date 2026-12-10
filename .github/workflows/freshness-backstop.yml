@@ -62,14 +62,21 @@ jobs:
           node packages/generator/dist/bin.js --out "$RUNNER_TEMP/candidate-output" --generated "$GENERATED" --expires "$EXPIRES"
           echo "Publication intentionally disabled: a reviewed exact-hash approval and explicit remote-write command are required."
 
+      # The tree holds about 125,000 files and grows with every BCD release. Uploading them one by
+      # one made upload-artifact fail with "Maximum call stack size exceeded" once the count passed
+      # about 124,000, so the tree goes up as one archive. `tar` keeps hidden files.
+      - name: Pack the candidate into one archive
+        run: tar -czf "$RUNNER_TEMP/candidate-output.tar.gz" -C "$RUNNER_TEMP/candidate-output" .
+
       - name: Preserve immutable local candidate for a reviewed publication
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bcd-embed-candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/candidate-output
+          path: ${{ runner.temp }}/candidate-output.tar.gz
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
+          compression-level: 0
 
   publish:
     needs: prepare-artifacts
@@ -145,16 +152,22 @@ jobs:
             exit "$status"
           fi
 
+      # One archive, for the reason given at the same step in `prepare-artifacts`. The diff report
+      # stays a separate file, so the approval procedure can read it without unpacking.
+      - name: Pack the exact candidate into one archive
+        run: tar -czf "$RUNNER_TEMP/candidate-output.tar.gz" -C "$RUNNER_TEMP/candidate-output" .
+
       - name: Preserve exact protected candidate for approval or recovery
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bcd-embed-publication-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/candidate-output
+            ${{ runner.temp }}/candidate-output.tar.gz
             ${{ runner.temp }}/publication-diff.json
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
+          compression-level: 0
 
       # The approval is passed only when the diff report above lists blockers. The publisher
       # checks any approval it receives against the exact digests, even for an unblocked diff,

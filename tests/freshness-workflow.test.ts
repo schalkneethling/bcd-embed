@@ -188,7 +188,40 @@ describe("freshness automation policy", () => {
       )) {
         expect(step.with["include-hidden-files"]).toBe(true);
         expect(step.with.name).toContain("${{ github.run_attempt }}");
+        // Never the directory itself: about 125,000 loose files overflowed upload-artifact's stack.
+        expect(step.with.path).not.toMatch(/candidate-output(\s|$)/);
+        expect(step.with.path).toContain("candidate-output.tar.gz");
       }
+    }
+  });
+
+  it("packs the candidate tree into one archive that keeps hidden files", async () => {
+    const workflow = parse(await read("../.github/workflows/freshness-backstop.yml"));
+    const root = await mkdtemp(join(tmpdir(), "bcd-pack-"));
+    try {
+      for (const job of [workflow.jobs["prepare-artifacts"], workflow.jobs.publish]) {
+        const steps = job.steps;
+        const upload = steps.findIndex((step: { uses?: string }) =>
+          step.uses?.startsWith("actions/upload-artifact@"),
+        );
+        // The archive is made by the step right before its upload.
+        const pack = steps[upload - 1];
+        expect(pack.run).toContain("candidate-output.tar.gz");
+        await rm(join(root, "candidate-output"), { recursive: true, force: true });
+        await mkdir(join(root, "candidate-output", "shards"), { recursive: true });
+        await writeFile(join(root, "candidate-output", ".manifest"), "hidden");
+        await writeFile(join(root, "candidate-output", "shards", "a.json"), "{}");
+        execFileSync("bash", ["-e", "-c", pack.run], {
+          env: { ...process.env, RUNNER_TEMP: root },
+        });
+        const listing = execFileSync("tar", ["-tzf", join(root, "candidate-output.tar.gz")], {
+          encoding: "utf8",
+        });
+        expect(listing).toContain(".manifest");
+        expect(listing).toContain("shards/a.json");
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
     }
   });
 
