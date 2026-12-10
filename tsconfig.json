@@ -8,6 +8,11 @@
     "moduleResolution": "bundler",
     "noEmit": true,
     "noUncheckedIndexedAccess": true,
+    // For the root tests, which import the schema the way Vitest's alias in vitest.config.ts
+    // resolves it. Workspaces that set their own `paths` replace this one.
+    "paths": {
+      "@bcd-embed/schema": ["./packages/schema/src/index.ts"]
+    },
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
@@ -15,13 +20,6 @@
     "types": ["node"],
     "verbatimModuleSyntax": true
   },
-  "include": [
-    "src/**/*.js",
-    "src/**/*.jsx",
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "src/**/*.mjs",
-    "src/**/*.cjs"
-  ],
+  "include": ["tests/**/*.ts", "vite.config.ts", "vitest.config.ts"],
   "exclude": ["node_modules"]
 }

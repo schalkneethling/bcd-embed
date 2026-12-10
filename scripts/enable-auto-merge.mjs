@@ -51,6 +51,12 @@ export const hasSuccessfulExactHeadCheck = (jobs, sha) =>
       job.conclusion === "success",
   );
 
+/**
+ * @param {object} [options]
+ * @param {Record<string, string | undefined>} [options.env]
+ * @param {(command: string, args: string[], options: { encoding: "utf8" }) => string} [options.execute]
+ *   Runs `gh` and returns its standard output. Tests pass a fake.
+ */
 export const enableAutoMerge = ({ env = process.env, execute = execFileSync } = {}) => {
   if (env.AUTO_MERGE_ENABLED !== "true") {
     return { enabled: false, reason: "operator_disabled" };

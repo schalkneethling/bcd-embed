@@ -13,7 +13,7 @@ describe("pipeline Sentry notification", () => {
   });
 
   it("sends only bounded pipeline data through a fake transport", async () => {
-    const fetchImpl = vi.fn(async () => new Response(null, { status: 200 }));
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(null, { status: 200 }));
     await expect(
       notifySentry({
         dsn: "https://public@example.invalid/42",
@@ -26,9 +26,10 @@ describe("pipeline Sentry notification", () => {
     expect(String(url)).toBe(
       "https://example.invalid/api/42/envelope/?sentry_version=7&sentry_key=public",
     );
-    expect(String(init.body)).toContain('"logger":"bcd-embed.pipeline"');
-    expect(String(init.body)).toContain('"message":{"formatted":"Pipeline freshness failure"}');
-    expect(String(init.body)).not.toContain("SENTRY_DSN");
+    const body = String(init?.body);
+    expect(body).toContain('"logger":"bcd-embed.pipeline"');
+    expect(body).toContain('"message":{"formatted":"Pipeline freshness failure"}');
+    expect(body).not.toContain("SENTRY_DSN");
   });
 
   it("fails when the fake transport rejects delivery", async () => {
