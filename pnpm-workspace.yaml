@@ -34,7 +34,7 @@ catalog:
   # Changesets formats changelogs with `pnpm exec oxfmt`, and CI checks the freshness approvals
   # file with it, so the root keeps oxfmt. Keep it at the version vite-plus pins, so vp fmt and
   # those two commands format the same way.
-  oxfmt: 0.81.0
+  oxfmt: 0.82.0
   "@vitest/browser-playwright": 5.1.2
 overrides:
   vite@*: "catalog:"
