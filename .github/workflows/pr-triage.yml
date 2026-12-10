@@ -1,0 +1,34 @@
+name: PR triage
+
+# Posts one advisory comment on each pull request: does it need review, and does it need a
+# human's sign-off? The comment never blocks a merge. The Action reads the pull request through the
+# API and never checks out or runs its code, so this workflow has no checkout step.
+#
+# It skips pull requests from bots and forks, and drafts. Without `SUBQ_API_KEY`, which is also the
+# case for Dependabot pull requests because Dependabot cannot read Actions secrets, it logs a
+# warning and exits without failing. Optional settings would live in `.github/pr-triage.json`.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read # the config file on the default branch
+  pull-requests: write # read the pull request, write the comment
+
+concurrency:
+  group: pr-triage-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # The Action has no release yet, so this pins the tip of its `main` branch. Update the SHA
+      # by hand, and review the diff first, because the Action holds a token that can write
+      # pull request comments.
+      - name: Triage the pull request
+        uses: schalkneethling/pr-triage@c3ff223e0974802cc7e2bd5e112cf06418452a53 # main, no release yet
+        with:
+          subq-api-key: ${{ secrets.SUBQ_API_KEY }}
