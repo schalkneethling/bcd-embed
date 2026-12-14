@@ -19,7 +19,7 @@
     "@fontsource/jetbrains-mono": "5.3.1",
     "@mdn/browser-compat-data": "8.1.12",
     "@schalkneethling/bcd-embed": "workspace:*",
-    "astro": "7.4.14"
+    "astro": "7.5.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
