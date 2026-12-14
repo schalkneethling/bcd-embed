@@ -22,7 +22,7 @@
     "@mdn/browser-compat-data": "8.1.12",
     "@varlock/cloudflare-integration": "1.6.4",
     "miniflare": "5.20260923.0-alpha",
-    "varlock": "1.25.0",
+    "varlock": "1.26.0",
     "wrangler": "4.171.1"
   },
   "varlock": {
