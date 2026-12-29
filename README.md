@@ -67,7 +67,7 @@ Each package and app has its own README with the details of its behavior.
 
 ## Automation
 
-Ten GitHub Actions workflows live in `.github/workflows/`, and the scripts they
+Eleven GitHub Actions workflows live in `.github/workflows/`, and the scripts they
 call live in `scripts/`:
 
 - `ci.yml` runs `pnpm check`, a generation check at full BCD volume, and the
@@ -99,6 +99,14 @@ call live in `scripts/`:
   generated types and fail CI's `wrangler types --check`. The commit starts a CI
   run that someone with write access must approve once. The manual steps for
   when it fails are in [`apps/worker/README.md`](./apps/worker/README.md).
+- `dependency-triage.yml` reviews one Dependabot pull request when someone with
+  write access comments `/dependency-triage review` on it, or starts it from the
+  Actions tab. It posts what the update changes and whether that affects this
+  project. The review is advisory, and each one can cost money. It sends release
+  notes and facts about how this project uses the package to SubQ and Anthropic,
+  and Anthropic can also get the files that concern the package. The
+  [Action's README](https://github.com/schalkneethling/dependency-triage#data-that-leaves-the-repository)
+  lists everything that leaves the repository.
 - `legacy-cleanup.yml` deletes one folder, `v1/<snapshot>/`, that the publisher
   wrote before the content-addressed layout. It runs only on manual dispatch from
   `main`, behind the protected environment, and counts without deleting unless
