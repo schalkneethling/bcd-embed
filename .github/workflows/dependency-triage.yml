@@ -79,9 +79,9 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      # The Action has no release yet, so this pins a commit of its main branch of 30 December 2026.
+      # The Action has no release yet, so this pins a commit of its main branch of 31 December 2026.
       # Dependabot cannot move a pin that has no tag, so update it by hand, and read the diff first.
-      - uses: schalkneethling/dependency-triage@90351da52d3686f0e014c54cafe1e5e4ea3bf725 # main, no release yet
+      - uses: schalkneethling/dependency-triage@d635c0da84b9c0c8a9da3d858101697acd1b8354 # main, no release yet
         with:
           pull-request: ${{ inputs.pull-request }}
           subq-api-key: ${{ secrets.SUBQ_API_KEY }}
