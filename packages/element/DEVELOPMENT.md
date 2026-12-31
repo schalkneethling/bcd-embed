@@ -501,8 +501,11 @@ above, avoids it, because the definition reads `customElements` before the marku
 Playwright 1.65.2's WebKit (r2388) has the bug and Playwright 1.66.1's (r2413) does not. Both report
 WebKit 27.2, so the version number does not tell them apart. `e2e/frameworks.e2e.ts` expects the
 upgrade in every engine, with Svelte and with a reproduction that uses no framework, so the tests
-turn red if the bug comes back. Which released Safari versions have the fix is not confirmed, so the
-advice to import the element first stays.
+turn red if the bug comes back. The tests run Playwright's builds, not Safari: Safari 27.2 on macOS
+27.2.1 still had the bug on 31 December 2026, and later versions are not tested. The fix is
+[WebKit bug 330732](https://bugs.webkit.org/show_bug.cgi?id=330732), which landed on WebKit's main
+branch on 11 November 2026. No released Safari is known to have it, so the advice to import the
+element first stays.
 
 ## Styling
 

@@ -1731,7 +1731,7 @@ The Svelte production test and the plain reproduction assert the bug instead of 
 
 **Platform.** The bug was observed on macOS WebKit 27.2 (Playwright 1.65.1) only. The Element browser workflow runs Linux WebKit, so the first CI run may differ in either direction: a Linux build that upgrades the element turns the Svelte production test and the plain reproduction red.
 
-**Fixed in Playwright 1.66.1.** Its WebKit (r2413) upgrades the element, on Linux, and both tests turned red as planned. They now expect the upgrade in every engine. The version number is still 27.2, the same as the build with the bug (r2388, Playwright 1.65.2).
+**Fixed in Playwright 1.66.1.** Its WebKit (r2413) upgrades the element, on Linux, and both tests turned red as planned. They now expect the upgrade in every engine. The version number is still 27.2, the same as the build with the bug (r2388, Playwright 1.65.2). The fix is WebKit bug 330732, which landed on WebKit's main branch on 11 November 2026. Safari 27.2 (macOS 27.2.1) still had the bug on 31 December 2026.
 
 ### 5. Deeply reactive state
 
