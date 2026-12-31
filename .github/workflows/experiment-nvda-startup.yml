@@ -1,0 +1,45 @@
+name: "Experiment: NVDA startup failure"
+
+# A temporary experiment for a blog post. It runs only on this branch and is not meant for main.
+on:
+  push:
+    branches: [claude/project-thread-ayve9e]
+
+permissions:
+  contents: read
+
+jobs:
+  nvda:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [broken, killed, port, wrong-announcement]
+        versions:
+          - { guidepup: 0.39.0, playwright: 0.21.0, setup: 0.29.3 }
+          - { guidepup: 0.41.1, playwright: 0.22.0, setup: 0.30.0 }
+    name: ${{ matrix.scenario }} (${{ matrix.versions.guidepup }})
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: experiments/nvda-startup-retry
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26.13.0
+      - run: >-
+          npm install --no-audit --no-fund
+          @guidepup/guidepup@${{ matrix.versions.guidepup }}
+          @guidepup/playwright@${{ matrix.versions.playwright }}
+      - run: npx --yes @guidepup/setup@${{ matrix.versions.setup }} setup --ci
+      - run: npx --yes @guidepup/setup@${{ matrix.versions.setup }} install nvda
+      - run: npx playwright install firefox
+      # A failed test is an expected result in some scenarios, so the report decides nothing.
+      - run: npx playwright test || true
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+      - run: node report.mjs
