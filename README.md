@@ -100,7 +100,7 @@ call live in `scripts/`:
   run that someone with write access must approve once. The manual steps for
   when it fails are in [`apps/worker/README.md`](./apps/worker/README.md).
 - `dependency-triage.yml` reviews one Dependabot pull request when someone with
-  write access comments `/dependency-triage review` on it, or starts it from the
+  write access comments `dependency-triage review` on it, or starts it from the
   Actions tab. It posts what the update changes and whether that affects this
   project. The review is advisory, and each one can cost money. It sends release
   notes and facts about how this project uses the package to SubQ and Anthropic,
