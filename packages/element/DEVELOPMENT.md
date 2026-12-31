@@ -493,13 +493,16 @@ payload, because `$state` makes an object deeply reactive and the element receiv
 </bcd-compat-table>
 ```
 
-WebKit 27.2 has a bug that affects an element defined after a Svelte page rendered it. Svelte
-builds its markup with `document.importNode`, and WebKit never upgrades an element that
+Some WebKit builds have a bug that affects an element defined after a Svelte page rendered it.
+Svelte builds its markup with `document.importNode`, and those builds never upgrade an element that
 `importNode` made before anything read `window.customElements`, not even through
 `customElements.upgrade`. The page then shows the fallback forever. Importing the element first, as
 above, avoids it, because the definition reads `customElements` before the markup exists.
-`e2e/frameworks.e2e.ts` reproduces the bug without a framework and marks the affected tests with
-an assertion of the symptom (the element is not `:defined` and the fallback is still showing), so the tests turn red when a WebKit release fixes it, and also when something else breaks in the same page. It was observed on macOS WebKit 27.2 only; the CI runs Linux WebKit.
+Playwright 1.65.2's WebKit (r2388) has the bug and Playwright 1.66.1's (r2413) does not. Both report
+WebKit 27.2, so the version number does not tell them apart. `e2e/frameworks.e2e.ts` expects the
+upgrade in every engine, with Svelte and with a reproduction that uses no framework, so the tests
+turn red if the bug comes back. Which released Safari versions have the fix is not confirmed, so the
+advice to import the element first stays.
 
 ## Styling
 
@@ -961,7 +964,7 @@ cannot change them; a change to that page, to the fixture payload, or to the sty
 
 An image depends on the operating system, its fonts, and the browser build, so a baseline made on
 macOS fails on a Linux runner. The visual tests therefore run in one place, the official Playwright
-image `mcr.microsoft.com/playwright:v1.65.2-noble`, both on a developer's machine and in the
+image `mcr.microsoft.com/playwright:v1.66.1-noble`, both on a developer's machine and in the
 `visual` job of the Element browser workflow, which uses that image as its container. Docker is
 the only requirement. One command runs the tests, and every argument goes on to `playwright test`:
 

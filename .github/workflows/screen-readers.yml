@@ -56,15 +56,17 @@ jobs:
     # the merge runs it, so a dependency that breaks a test is still caught there.
     #
     # The exceptions are updates to the tests' own tooling: GitHub Actions, and the @guidepup and
-    # @playwright packages. Dependabot puts a scoped package's name in the branch without the @,
-    # as in dependabot/npm_and_yarn/guidepup/setup-0.29.4.
+    # Playwright packages. Dependabot puts a scoped package's name in the branch without the @,
+    # as in dependabot/npm_and_yarn/guidepup/setup-0.29.4. A grouped update has the group's name
+    # and a hash instead, as in dependabot/npm_and_yarn/playwright-82e7ffa314 (dependabot.yml).
     if: >-
       needs.changes.outputs.screen-reader == 'true' && (
         github.event_name != 'pull_request' ||
         github.event.pull_request.user.login != 'dependabot[bot]' ||
         startsWith(github.head_ref, 'dependabot/github_actions/') ||
         contains(github.head_ref, '/guidepup') ||
-        contains(github.head_ref, '/playwright/')
+        contains(github.head_ref, '/playwright/') ||
+        startsWith(github.head_ref, 'dependabot/npm_and_yarn/playwright-')
       )
     strategy:
       # One screen reader failing says nothing about the others, so every one always finishes.

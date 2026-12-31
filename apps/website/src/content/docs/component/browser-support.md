@@ -48,14 +48,16 @@ leaves to a manual pass.
   27.2 ignore an `@property` rule inside a shadow root. Load the base
   stylesheet from the document, even when the element sits inside a shadow
   root of your own, or the tokens stay unregistered.
-- **WebKit and `document.importNode`.** WebKit 27.2 never upgrades a custom
-  element that `document.importNode` created before anything on the page read
-  `window.customElements`, not even through `customElements.upgrade`. Svelte
-  builds its markup with `importNode`, so a Svelte page that defines the
-  element after it first renders shows the fallback forever in WebKit. Import
-  the element before the framework renders, as
-  [Frameworks](/component/frameworks/) recommends. The project observed this
-  on macOS.
+- **WebKit and `document.importNode`.** Some WebKit builds never upgrade a
+  custom element that `document.importNode` created before anything on the page
+  read `window.customElements`, not even through `customElements.upgrade`.
+  Svelte builds its markup with `importNode`, so a Svelte page that defines the
+  element after it first renders shows the fallback forever in those builds.
+  Import the element before the framework renders, as
+  [Frameworks](/component/frameworks/) recommends. The WebKit build in
+  Playwright 1.66.1 no longer has the bug. The project has not confirmed which
+  released versions of Safari include the fix, and the version number does not
+  help, because builds with and without the bug both report WebKit 27.2.
 - **Lazy loading in a cross-origin iframe.** The browser ignores the
   400-pixel margin of the lazy observer there, so the request starts only when
   the element enters the viewport.
