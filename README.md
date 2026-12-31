@@ -104,7 +104,8 @@ call live in `scripts/`:
   Actions tab. It posts what the update changes and whether that affects this
   project. The review is advisory, and each one can cost money. It sends release
   notes and facts about how this project uses the package to SubQ and Anthropic,
-  and Anthropic can also get the files that concern the package. The
+  and Anthropic can also get the files that concern the package, and the names
+  of other files that contain a text from the search. The
   [Action's README](https://github.com/schalkneethling/dependency-triage#data-that-leaves-the-repository)
   lists everything that leaves the repository.
 - `legacy-cleanup.yml` deletes one folder, `v1/<snapshot>/`, that the publisher
