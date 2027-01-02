@@ -68,7 +68,7 @@
     "@custom-elements-manifest/analyzer": "0.11.0",
     "@guidepup/guidepup": "0.41.1",
     "@guidepup/playwright": "0.22.0",
-    "@mdn/browser-compat-data": "8.1.12",
+    "@mdn/browser-compat-data": "8.1.14",
     "@playwright/test": "1.66.1",
     "@size-limit/preset-small-lib": "14.3.0",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
