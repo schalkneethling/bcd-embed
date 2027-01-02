@@ -156,9 +156,12 @@ Keep the data in `$state.raw`, not `$state`, in the component that owns it,
 because `$state` makes an object deeply reactive and the element receives a
 proxy.
 
-WebKit 27.2 has a bug that affects a Svelte page that defines the element
+Safari 27.2 has a bug that affects a Svelte page that defines the element
 after it first renders. Svelte builds its markup with `document.importNode`,
-and WebKit never upgrades an element that `importNode` created before anything
-read `window.customElements`. The page then shows the fallback forever.
+and Safari never upgrades an element that `importNode` created before anything
+read `window.customElements`. The page then shows the fallback forever. WebKit
+has fixed the bug
+([WebKit bug 330732](https://bugs.webkit.org/show_bug.cgi?id=330732)), but the
+project knows of no released Safari that has the fix.
 Importing the element first, as in the example above, avoids the bug, because
 defining the element reads `customElements` before the markup exists.

@@ -140,7 +140,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
-      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       # Playwright's guidance for Docker: an init process reaps zombies, and the shared IPC
       # namespace keeps Chromium from running out of shared memory.
       options: --init --ipc=host
