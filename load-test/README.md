@@ -17,7 +17,7 @@ requests per second. The plan, the pass marks and the limits of what it shows ar
 ## Prerequisites
 
 - k6 v2.4.0 (`k6 version`).
-- Node 24 and `pnpm install`, for the local server and the key list builder.
+- Node 24.11 or newer, except 25, and `pnpm install`, for the local server and the key list builder.
 
 ## Run it against a local server
 

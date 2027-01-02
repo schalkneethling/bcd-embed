@@ -218,7 +218,7 @@ failures throw `BcdNormalizationError` with the failing BCD key.
 
 Requirements:
 
-- Node.js 24 or newer. CI runs 26.13.0, so that is the tested version.
+- Node.js 24.11 or newer, except 25, which Vite+ does not support. CI runs 26.13.0, so that is the tested version.
 - pnpm 11.24.0, managed through Corepack
 
 Install dependencies and run the complete repository check:
