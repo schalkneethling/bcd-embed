@@ -131,7 +131,7 @@ jobs:
       # Runs `changeset version` and commits the result to the `changeset-release/main` branch
       # through the GitHub API, so the checkout needs no stored credentials.
       - name: Open or update the "Version Packages" pull request
-        uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
 
   build:
     name: Build and pack the package
