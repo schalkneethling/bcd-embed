@@ -60,14 +60,24 @@ const sourceModeSnippet = `<script type="application/json" id="bcd-data-css-prop
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
+    <a class="skip-link" href="#main">
+      Skip to main content
+    </a>
     <header class="site-header">
       <nav class="site-header__nav" aria-label="Main">
         <ul class="site-header__links">
-          <li><a href="#examples">Examples</a></li>
-          <li><a href={documentation}>Documentation</a></li>
-          <li><a href={`${documentation}#the-endpoints`}>API</a></li>
-          <li><a href={repository}>GitHub</a></li>
+          <li>
+            <a href="#examples">Examples</a>
+          </li>
+          <li>
+            <a href={documentation}>Documentation</a>
+          </li>
+          <li>
+            <a href={`${documentation}#the-endpoints`}>API</a>
+          </li>
+          <li>
+            <a href={repository}>GitHub</a>
+          </li>
         </ul>
       </nav>
     </header>
@@ -78,76 +88,72 @@ const sourceModeSnippet = `<script type="application/json" id="bcd-data-css-prop
         <p class="hero__tagline">add MDN-powered browser compatibility tables anywhere</p>
         <p class="hero__lede">
           bcd-embed puts a browser compatibility table on any page. A small API serves MDN's Browser
-          Compatibility Data (BCD), and the <code>&lt;bcd-compat-table&gt;</code> web component turns
-          it into an accessible table that you style with your own CSS.
+          Compatibility Data (BCD), and the <code>&lt;bcd-compat-table&gt;</code> web component
+          turns it into an accessible table that you style with your own CSS.
         </p>
         <div class="hero__actions">
-          <a class="hero__start" href={`${documentation}component/getting-started/`}>Get started</a>
-          <p class="hero__install"><code>{release.installCommand}</code></p>
+          <a class="hero__start" href={`${documentation}component/getting-started/`}>
+            Get started
+          </a>
+          <p class="hero__install">
+            <code>{release.installCommand}</code>
+          </p>
         </div>
       </div>
 
       <section class="examples" id="examples" aria-labelledby="examples-heading">
         <h2 id="examples-heading">Try an example</h2>
         <p>
-          The four tables below were built into this page from BCD {bcdVersion}, so showing them sends
-          no request.
+          The four tables below were built into this page from BCD {bcdVersion}, so showing them
+          sends no request.
         </p>
         <fieldset class="example-choices">
           <legend>Choose an example</legend>
-          {
-            examples.map((example, index) => (
-              <>
-                <input
-                  type="radio"
-                  name="example"
-                  id={`example-${example.id}`}
-                  value={example.id}
-                  data-announcement={example.announcement}
-                  checked={index === 0}
-                />
-                <label for={`example-${example.id}`}>{example.label}</label>
-              </>
-            ))
-          }
+          {examples.map((example, index) => (
+            <>
+              <input
+                type="radio"
+                name="example"
+                id={`example-${example.id}`}
+                value={example.id}
+                data-announcement={example.announcement}
+                checked={index === 0}
+              />
+              <label for={`example-${example.id}`}>{example.label}</label>
+            </>
+          ))}
         </fieldset>
 
         <div class="example-panels">
-          {
-            examples.map((example) => (
-              <section
-                class="example-panel"
-                id={`panel-${example.id}`}
-                data-example={example.id}
-              >
-                <h3>
-                  {example.label}: <code>{example.name}</code>
-                </h3>
-                <p>{example.summary}</p>
-                <script
-                  is:inline
-                  type="application/json"
-                  id={example.scriptId}
-                  set:html={example.scriptJson}
-                />
-                <bcd-compat-table source={example.scriptId}>
-                  <p>
-                    <a href={example.mdnPage.url}>
-                      Browser compatibility for <code>{example.mdnPage.name}</code> on MDN Web Docs
-                    </a>
-                  </p>
-                </bcd-compat-table>
-              </section>
-            ))
-          }
+          {examples.map((example) => (
+            <section class="example-panel" id={`panel-${example.id}`} data-example={example.id}>
+              <h3>
+                {example.label}: <code>{example.name}</code>
+              </h3>
+              <p>{example.summary}</p>
+              <script
+                is:inline
+                type="application/json"
+                id={example.scriptId}
+                set:html={example.scriptJson}
+              />
+              <bcd-compat-table source={example.scriptId}>
+                <p>
+                  <a href={example.mdnPage.url}>
+                    Browser compatibility for <code>{example.mdnPage.name}</code> on MDN Web Docs
+                  </a>
+                </p>
+              </bcd-compat-table>
+            </section>
+          ))}
         </div>
       </section>
 
       <section class="how" aria-labelledby="how-heading">
         <h2 id="how-heading">How the examples work</h2>
         <p>
-          Each example is two pieces of HTML that the build writes into the page: a JSON script
-          that holds the API's answer for the feature, and the element that names it with its{" "}
+          Each example is two pieces of HTML that the build writes into the page: a JSON script that
+          holds the API's answer for the feature, and the element that names it with its{" "}
           <code>source</code> attribute. The element reads the script once, renders the table, and
           sends no request.
         </p>
