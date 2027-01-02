@@ -6,7 +6,7 @@ import { componentSteps } from "./component-steps.js";
 import { walkTable } from "./walk-table.js";
 
 test("Orca walks the component", async ({ page, orca }, testInfo) => {
-  const { MoveDown, MoveLeft, MoveRight, MoveUp } = orca.keyboardCommands;
+  const { MoveDown, MoveLeft, MoveRight, MoveUp } = orca.keyboardCommands.TableNavigator;
   const moves = {
     right: () => orca.perform(MoveRight, { capture: true }),
     down: () => orca.perform(MoveDown, { capture: true }),

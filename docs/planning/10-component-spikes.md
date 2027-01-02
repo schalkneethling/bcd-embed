@@ -1039,7 +1039,8 @@ which Document 7 records step by step:
   has yet passed, so none has shown a pass without a retry.
 - **Reliability over time.** Guidepup's own NVDA Firefox example config sets `retries: 5`, which
   suggests NVDA with Firefox flakes on hosted runners, though these four runs did not. This
-  repository keeps `retries: 1`, as for the other readers. A test that passes on its retry is
+  repository keeps `retries: 1`, as for the other readers. (Since 2 January 2027, NVDA is retried
+  only when it does not start.) A test that passes on its retry is
   reported as flaky in the list reporter's summary, and the issue counts that as a failed run.
 - **Wording across NVDA releases.** The checks pin NVDA's exact wording, so a new NVDA release
   installed by `@guidepup/setup` may change it. The transcript then shows the new wording.
