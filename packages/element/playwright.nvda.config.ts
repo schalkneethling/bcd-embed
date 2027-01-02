@@ -20,9 +20,10 @@ export default defineConfig({
   // items of the two disclosures too, so it makes a few more moves than the VoiceOver and Orca
   // walks. It keeps the time it had when it was the only walk with these steps.
   timeout: 10 * 60 * 1000,
-  // A screen reader sometimes fails to start. Playwright reports a test that passed on retry as
-  // flaky.
-  retries: 1,
+  // NVDA sometimes fails to start. Only that is retried, so a wrong announcement fails at once.
+  // The first text is Guidepup's startup error, and the second is Playwright's when starting NVDA
+  // takes the whole time limit. Playwright reports a test that passed on retry as flaky.
+  retries: [{ count: 1, condition: /NVDA cannot be started|while setting up "nvda"/ }],
   reporter: "list",
   use: { baseURL: origin, trace: "retain-on-failure", video: "retain-on-failure" },
   projects: [{ name: "firefox", use: { ...devices["Desktop Firefox"], headless: false } }],

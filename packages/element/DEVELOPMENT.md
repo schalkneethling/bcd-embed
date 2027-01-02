@@ -1139,8 +1139,8 @@ but Orca never reached steps 9 to 11 on the cells, so those are unconfirmed. NVD
 recordings: of the static page, and of the component in that run, which changed three phrases
 (Document 7, "NVDA in CI").
 
-To run them locally, set the machine up once with `pnpm dlx @guidepup/setup@0.29.3 setup`. Then,
-in `packages/element`, install the assets with `pnpm dlx @guidepup/setup@0.29.3 install` and the
+To run them locally, set the machine up once with `pnpm dlx @guidepup/setup@0.30.0 setup`. Then,
+in `packages/element`, install the assets with `pnpm dlx @guidepup/setup@0.30.0 install` and the
 browser with `pnpm exec playwright install webkit` on macOS, or `firefox` on Linux and Windows.
 Build the fixture page (above), then run the test. On Linux, run the tests inside
 `xvfb-run dbus-run-session --`.
@@ -1148,12 +1148,13 @@ Build the fixture page (above), then run the test. On Linux, run the tests insid
 The setup tool is not a dependency of this workspace, because it only prepares a machine and
 the tests never import it. Running it with `pnpm dlx` keeps its version pinned in one command.
 
-`@guidepup/guidepup` is pinned to 0.39.0, the version in `package.json`. `@guidepup/playwright`
-0.21.0 lists 0.38.0 as its own development dependency and accepts 0.38.0 or later as a peer, so
-0.39.0 satisfies it. Version 0.40.0 groups the Orca commands by service, and
-`@guidepup/playwright` 0.21.0 still looks them up by their old flat names, so moving Orca into the
-page fails with "Cannot read properties of undefined (reading 'service')". Update the two packages
-together.
+Update `@guidepup/guidepup` and `@guidepup/playwright` together, because the second drives the
+first through its command names. Guidepup 0.40.0 grouped the Orca commands by service, and
+`@guidepup/playwright` reads them that way from 0.22.0, which needs Guidepup 0.40.0 or later.
+
+VoiceOver and Orca retry any failed test once. NVDA retries once only when it does not start, so a
+wrong announcement fails on the first attempt. The rule in `playwright.nvda.config.ts` matches the
+text of Guidepup's startup error, and `tests/nvda-retries.test.ts` fails if an update rewords it.
 
 ### What each pairing covers
 
